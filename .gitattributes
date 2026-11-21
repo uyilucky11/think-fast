@@ -1,0 +1,12 @@
+# Keep LF line endings in every checkout (dart format and the generated
+# test fixtures expect them; a CRLF checkout would fail the fixture tests).
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Generated binary assets.
+*.png binary
+*.wav binary
+*.jar binary
