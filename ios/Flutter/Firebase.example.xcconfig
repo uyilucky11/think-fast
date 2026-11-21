@@ -1,0 +1,7 @@
+// Copy to Firebase.xcconfig (git-ignored) and fill in from your Firebase
+// iOS app (GoogleService-Info.plist: REVERSED_CLIENT_ID). Google Sign-In
+// returns to the app through this URL scheme.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.000000000000-xxxxxxxx
+
+// Your AdMob iOS app id (overrides the test id in Debug/Release.xcconfig).
+GAD_APPLICATION_ID = ca-app-pub-0000000000000000~0000000000

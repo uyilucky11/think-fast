@@ -1,0 +1,39 @@
+{
+  "category": "trick",
+  "version": 1,
+  "questions": [
+    {"id": "tr_001", "difficulty": "easy", "prompt": "How many months have 28 days?", "answer": "All 12", "wrong": ["1", "2", "6"], "explanation": "Every month has at least 28 days."},
+    {"id": "tr_002", "difficulty": "easy", "prompt": "You have 3 apples and take away 2. How many do you have?", "answer": "2", "wrong": ["1", "3", "0"], "explanation": "You took 2, so you have 2."},
+    {"id": "tr_003", "difficulty": "easy", "prompt": "Which is heavier: a kilogram of feathers or a kilogram of iron?", "answer": "They weigh the same", "wrong": ["Iron", "Feathers"], "explanation": "A kilogram is a kilogram."},
+    {"id": "tr_004", "difficulty": "easy", "prompt": "A farmer has 17 sheep. All but 9 run away. How many are left?", "answer": "9", "wrong": ["8", "17", "0"], "explanation": "\"All but 9\" means 9 stay."},
+    {"id": "tr_005", "difficulty": "easy", "prompt": "You overtake the person in 2nd place in a race. What place are you in now?", "answer": "2nd", "wrong": ["1st", "3rd", "Last"], "explanation": "You take their place: 2nd."},
+    {"id": "tr_006", "difficulty": "easy", "prompt": "A red house is made of red bricks. A blue house is made of blue bricks. What is a greenhouse made of?", "answer": "Glass", "wrong": ["Green bricks", "Wood", "Plastic"]},
+    {"id": "tr_007", "difficulty": "easy", "prompt": "What goes up but never comes down?", "answer": "Your age", "wrong": ["A balloon", "A ball", "Smoke"]},
+    {"id": "tr_008", "difficulty": "easy", "prompt": "What is 2 + 2 × 2?", "answer": "6", "wrong": ["8", "4", "10"], "explanation": "Multiply first: 2 × 2 = 4, then 2 + 4 = 6."},
+    {"id": "tr_009", "difficulty": "easy", "prompt": "A rooster lays an egg on top of a roof. Which way does it roll?", "answer": "Roosters don't lay eggs", "wrong": ["Left", "Right", "It stays on top"]},
+    {"id": "tr_010", "difficulty": "easy", "prompt": "What can you hold in your right hand but never in your left hand?", "answer": "Your left hand", "wrong": ["A pen", "A ball", "Your phone"]},
+
+    {"id": "tr_011", "difficulty": "medium", "prompt": "How many animals of each kind did Moses take on the ark?", "answer": "None", "wrong": ["2", "1", "7"], "explanation": "It was Noah, not Moses."},
+    {"id": "tr_012", "difficulty": "medium", "prompt": "A plane crashes exactly on the border of two countries. Where are the survivors buried?", "answer": "Nowhere", "wrong": ["In the first country", "In the second country", "In both"], "explanation": "Survivors are alive — they aren't buried."},
+    {"id": "tr_013", "difficulty": "medium", "prompt": "Can a man legally marry his widow's sister?", "answer": "No — he is dead", "wrong": ["Yes", "Only with permission", "It depends on the country"], "explanation": "If he has a widow, he has died."},
+    {"id": "tr_014", "difficulty": "medium", "prompt": "How many times can you subtract 5 from 25?", "answer": "Once", "wrong": ["5", "4", "Forever"], "explanation": "After the first time, you are subtracting from 20."},
+    {"id": "tr_015", "difficulty": "medium", "prompt": "Which is correct: \"The yolk of the egg is white\" or \"The yolk of the egg are white\"?", "answer": "Neither — yolks are yellow", "wrong": ["\"is white\"", "\"are white\"", "Both"]},
+    {"id": "tr_016", "difficulty": "medium", "prompt": "A butcher's assistant is 1.8 m tall and wears size 44 shoes. What does he weigh?", "answer": "Meat", "wrong": ["80 kg", "70 kg", "90 kg"]},
+    {"id": "tr_017", "difficulty": "medium", "prompt": "How far can a dog run into the woods?", "answer": "Halfway", "wrong": ["All the way", "1 km", "Until it is tired"], "explanation": "After halfway it is running out of the woods."},
+    {"id": "tr_018", "difficulty": "medium", "prompt": "Before Mount Everest was discovered, what was the tallest mountain on Earth?", "answer": "Mount Everest", "wrong": ["K2", "Kilimanjaro", "Mont Blanc"], "explanation": "It was still the tallest — just undiscovered."},
+    {"id": "tr_019", "difficulty": "medium", "prompt": "In a dark room you have one match, a candle, a gas lamp and a wood stove. What do you light first?", "answer": "The match", "wrong": ["The candle", "The gas lamp", "The wood stove"]},
+    {"id": "tr_020", "difficulty": "medium", "prompt": "What appears once in a minute, twice in a moment, and never in a thousand years?", "answer": "The letter M", "wrong": ["A second", "A heartbeat", "A blink"]},
+    {"id": "tr_021", "difficulty": "medium", "prompt": "An electric train heads north while the wind blows south. Which way does the smoke go?", "answer": "There is no smoke", "wrong": ["North", "South", "Straight up"], "explanation": "Electric trains don't make smoke."},
+    {"id": "tr_022", "difficulty": "medium", "prompt": "Mary's father has five daughters: Nana, Nene, Nini and Nono. What is the fifth daughter's name?", "answer": "Mary", "wrong": ["Nunu", "Nina", "Nan"]},
+    {"id": "tr_023", "difficulty": "medium", "prompt": "What has to be broken before you can use it?", "answer": "An egg", "wrong": ["A window", "A code", "A pencil"]},
+
+    {"id": "tr_024", "difficulty": "hard", "prompt": "How many times does the digit 9 appear in the numbers from 1 to 100?", "answer": "20", "wrong": ["10", "11", "19"], "explanation": "Ten 9s in the units place (9, 19 … 99) and ten in the tens place (90–99)."},
+    {"id": "tr_025", "difficulty": "hard", "prompt": "Divide 30 by half and add 10. What do you get?", "answer": "70", "wrong": ["25", "40", "15"], "explanation": "30 ÷ 0.5 = 60, and 60 + 10 = 70."},
+    {"id": "tr_026", "difficulty": "hard", "prompt": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much is the ball?", "answer": "5 cents", "wrong": ["10 cents", "1 cent", "15 cents"], "explanation": "Ball 5¢ + bat $1.05 = $1.10."},
+    {"id": "tr_027", "difficulty": "hard", "prompt": "5 machines make 5 widgets in 5 minutes. How long do 100 machines take to make 100 widgets?", "answer": "5 minutes", "wrong": ["100 minutes", "20 minutes", "1 minute"], "explanation": "Each machine makes one widget in 5 minutes."},
+    {"id": "tr_028", "difficulty": "hard", "prompt": "A patch of lily pads doubles in size every day. It covers the whole lake on day 48. On which day was it half covered?", "answer": "Day 47", "wrong": ["Day 24", "Day 46", "Day 36"], "explanation": "It doubles from half to full in one day."},
+    {"id": "tr_029", "difficulty": "hard", "prompt": "How many letters are in \"the alphabet\"?", "answer": "11", "wrong": ["26", "24", "8"], "explanation": "T-H-E A-L-P-H-A-B-E-T has 11 letters."},
+    {"id": "tr_030", "difficulty": "hard", "prompt": "A doctor gives you 3 pills and says take one every half hour. How long until they are all gone?", "answer": "1 hour", "wrong": ["1.5 hours", "2 hours", "30 minutes"], "explanation": "Take one now, one at 30 minutes and the last at 60 minutes."},
+    {"id": "tr_031", "difficulty": "hard", "prompt": "A man builds a house where all four walls face south. A bear walks past. What colour is the bear?", "answer": "White", "wrong": ["Brown", "Black", "Grey"], "explanation": "Every wall faces south only at the North Pole, so it's a polar bear."}
+  ]
+}

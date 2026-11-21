@@ -1,0 +1,1112 @@
+[
+  {
+    "mode": "classic",
+    "day": "2026-11-20",
+    "score": 748,
+    "answers": [
+      {
+        "id": "math:16 + 20 = ?",
+        "answer": null,
+        "elapsedUs": 10032631
+      },
+      {
+        "id": "tr_004",
+        "answer": "9",
+        "elapsedUs": 2700385
+      },
+      {
+        "id": "tr_003",
+        "answer": "They weigh the same",
+        "elapsedUs": 8328645
+      },
+      {
+        "id": "gk_013",
+        "answer": "Salt",
+        "elapsedUs": 440517
+      },
+      {
+        "id": "math:19 + 2 = ?",
+        "answer": "21",
+        "elapsedUs": 1577499
+      },
+      {
+        "id": "tr_012",
+        "answer": "Nowhere",
+        "elapsedUs": 7577806
+      },
+      {
+        "id": "math:100 ÷ 10 = ?",
+        "answer": "9",
+        "elapsedUs": 3930054
+      }
+    ]
+  },
+  {
+    "mode": "classic",
+    "day": "2026-11-20",
+    "score": 5088,
+    "answers": [
+      {
+        "id": "lg_005",
+        "answer": "I",
+        "elapsedUs": 1263703
+      },
+      {
+        "id": "gk_007",
+        "answer": "Green",
+        "elapsedUs": 7628953
+      },
+      {
+        "id": "gk_006",
+        "answer": "Indian",
+        "elapsedUs": 8413662
+      },
+      {
+        "id": "tr_010",
+        "answer": "Your left hand",
+        "elapsedUs": 745975
+      },
+      {
+        "id": "tr_006",
+        "answer": "Glass",
+        "elapsedUs": 2452106
+      },
+      {
+        "id": "lg_012",
+        "answer": "9",
+        "elapsedUs": 6985668
+      },
+      {
+        "id": "gk_024",
+        "answer": "206",
+        "elapsedUs": 3329196
+      },
+      {
+        "id": "lg_015",
+        "answer": "Some cats are cool",
+        "elapsedUs": 3559564
+      },
+      {
+        "id": "math:24 ÷ 3 = ?",
+        "answer": "8",
+        "elapsedUs": 10428788
+      },
+      {
+        "id": "math:24 ÷ 4 = ?",
+        "answer": "6",
+        "elapsedUs": 11311640
+      },
+      {
+        "id": "tr_019",
+        "answer": "The candle",
+        "elapsedUs": 4871123
+      },
+      {
+        "id": "tr_014",
+        "answer": "Once",
+        "elapsedUs": 3876323
+      },
+      {
+        "id": "lg_013",
+        "answer": "Thursday",
+        "elapsedUs": 350456
+      },
+      {
+        "id": "tr_011",
+        "answer": "None",
+        "elapsedUs": 8415814
+      },
+      {
+        "id": "tr_020",
+        "answer": "The letter M",
+        "elapsedUs": 11661508
+      },
+      {
+        "id": "tr_031",
+        "answer": "White",
+        "elapsedUs": 8290971
+      },
+      {
+        "id": "tr_024",
+        "answer": "19",
+        "elapsedUs": 3295127
+      }
+    ]
+  },
+  {
+    "mode": "classic",
+    "day": "2026-11-20",
+    "score": 765,
+    "answers": [
+      {
+        "id": "gk_012",
+        "answer": "6",
+        "elapsedUs": 6323785
+      },
+      {
+        "id": "math:13 − 4 = ?",
+        "answer": "17",
+        "elapsedUs": 1475572
+      },
+      {
+        "id": "seq:25, 21, 17, 13, 9",
+        "answer": "5",
+        "elapsedUs": 3057892
+      },
+      {
+        "id": "gk_016",
+        "answer": "Wasp",
+        "elapsedUs": 5080044
+      },
+      {
+        "id": "tr_009",
+        "answer": "Roosters don't lay eggs",
+        "elapsedUs": 4351756
+      },
+      {
+        "id": "math:30 + 52 = ?",
+        "answer": "82",
+        "elapsedUs": 5796618
+      },
+      {
+        "id": "gk_040",
+        "answer": null,
+        "elapsedUs": 12032491
+      }
+    ]
+  },
+  {
+    "mode": "classic",
+    "day": "2026-11-20",
+    "score": 1426,
+    "answers": [
+      {
+        "id": "tr_006",
+        "answer": null,
+        "elapsedUs": 10032631
+      },
+      {
+        "id": "tr_010",
+        "answer": "A pen",
+        "elapsedUs": 7144569
+      },
+      {
+        "id": "gk_016",
+        "answer": "Bee",
+        "elapsedUs": 1123585
+      },
+      {
+        "id": "tr_002",
+        "answer": "2",
+        "elapsedUs": 9001388
+      },
+      {
+        "id": "tr_008",
+        "answer": "6",
+        "elapsedUs": 7412029
+      },
+      {
+        "id": "tr_019",
+        "answer": "The match",
+        "elapsedUs": 8186321
+      },
+      {
+        "id": "math:73 + 69 = ?",
+        "answer": "142",
+        "elapsedUs": 2354338
+      },
+      {
+        "id": "math:99 ÷ 9 = ?",
+        "answer": "12",
+        "elapsedUs": 2834070
+      }
+    ]
+  },
+  {
+    "mode": "classic",
+    "day": "2026-11-20",
+    "score": 1051,
+    "answers": [
+      {
+        "id": "math:3 + 2 = ?",
+        "answer": "5",
+        "elapsedUs": 4348448
+      },
+      {
+        "id": "gk_020",
+        "answer": "10",
+        "elapsedUs": 7258282
+      },
+      {
+        "id": "gk_007",
+        "answer": "Brown",
+        "elapsedUs": 2198873
+      },
+      {
+        "id": "gk_003",
+        "answer": "Carbon dioxide",
+        "elapsedUs": 685294
+      },
+      {
+        "id": "seq:25, 23, 21, 19, 17",
+        "answer": "15",
+        "elapsedUs": 3766385
+      },
+      {
+        "id": "tr_011",
+        "answer": "None",
+        "elapsedUs": 2430671
+      },
+      {
+        "id": "lg_014",
+        "answer": null,
+        "elapsedUs": 12032491
+      }
+    ]
+  },
+  {
+    "mode": "classic",
+    "day": "2026-11-20",
+    "score": 3142,
+    "answers": [
+      {
+        "id": "seq:27, 23, 19, 15, 11",
+        "answer": "7",
+        "elapsedUs": 8132243
+      },
+      {
+        "id": "lg_001",
+        "answer": null,
+        "elapsedUs": 10032631
+      },
+      {
+        "id": "math:13 − 10 = ?",
+        "answer": "3",
+        "elapsedUs": 2341549
+      },
+      {
+        "id": "math:2 × 7 = ?",
+        "answer": "14",
+        "elapsedUs": 5570537
+      },
+      {
+        "id": "math:3 + 2 = ?",
+        "answer": "5",
+        "elapsedUs": 5763146
+      },
+      {
+        "id": "tr_022",
+        "answer": "Mary",
+        "elapsedUs": 9155503
+      },
+      {
+        "id": "tr_015",
+        "answer": "Neither — yolks are yellow",
+        "elapsedUs": 1369082
+      },
+      {
+        "id": "math:22 ÷ 11 = ?",
+        "answer": "2",
+        "elapsedUs": 2367879
+      },
+      {
+        "id": "tr_012",
+        "answer": "Nowhere",
+        "elapsedUs": 7435900
+      },
+      {
+        "id": "gk_035",
+        "answer": "Ringgit",
+        "elapsedUs": 2402031
+      },
+      {
+        "id": "tr_014",
+        "answer": "Once",
+        "elapsedUs": 7329928
+      },
+      {
+        "id": "lg_016",
+        "answer": "8",
+        "elapsedUs": 10785481
+      }
+    ]
+  },
+  {
+    "mode": "timeAttack",
+    "day": "2026-11-20",
+    "score": 0,
+    "answers": [
+      {
+        "id": "math:16 + 20 = ?",
+        "answer": null,
+        "elapsedUs": 60029131
+      }
+    ]
+  },
+  {
+    "mode": "timeAttack",
+    "day": "2026-11-20",
+    "score": 0,
+    "answers": [
+      {
+        "id": "lg_005",
+        "answer": "H",
+        "elapsedUs": 1507475
+      },
+      {
+        "id": "gk_007",
+        "answer": "Orange",
+        "elapsedUs": 3314168
+      },
+      {
+        "id": "gk_006",
+        "answer": null,
+        "elapsedUs": 49196556
+      }
+    ]
+  },
+  {
+    "mode": "timeAttack",
+    "day": "2026-11-20",
+    "score": 637,
+    "answers": [
+      {
+        "id": "gk_012",
+        "answer": "7",
+        "elapsedUs": 1293830
+      },
+      {
+        "id": "math:13 − 4 = ?",
+        "answer": "9",
+        "elapsedUs": 2979028
+      },
+      {
+        "id": "seq:25, 21, 17, 13, 9",
+        "answer": "5",
+        "elapsedUs": 656668
+      },
+      {
+        "id": "gk_016",
+        "answer": "Wasp",
+        "elapsedUs": 3114262
+      },
+      {
+        "id": "tr_009",
+        "answer": "Roosters don't lay eggs",
+        "elapsedUs": 2704277
+      },
+      {
+        "id": "math:4 × 3 = ?",
+        "answer": "12",
+        "elapsedUs": 3404015
+      },
+      {
+        "id": "tr_021",
+        "answer": "Straight up",
+        "elapsedUs": 2839708
+      },
+      {
+        "id": "tr_022",
+        "answer": null,
+        "elapsedUs": 38030671
+      }
+    ]
+  },
+  {
+    "mode": "timeAttack",
+    "day": "2026-11-20",
+    "score": 4861,
+    "answers": [
+      {
+        "id": "tr_006",
+        "answer": "Glass",
+        "elapsedUs": 2342310
+      },
+      {
+        "id": "tr_010",
+        "answer": "Your left hand",
+        "elapsedUs": 3182852
+      },
+      {
+        "id": "gk_016",
+        "answer": "Bee",
+        "elapsedUs": 3222863
+      },
+      {
+        "id": "tr_002",
+        "answer": "2",
+        "elapsedUs": 3457104
+      },
+      {
+        "id": "tr_016",
+        "answer": "Meat",
+        "elapsedUs": 3098816
+      },
+      {
+        "id": "tr_017",
+        "answer": "Until it is tired",
+        "elapsedUs": 3250819
+      },
+      {
+        "id": "math:73 + 69 = ?",
+        "answer": "142",
+        "elapsedUs": 1519524
+      },
+      {
+        "id": "math:99 ÷ 9 = ?",
+        "answer": "11",
+        "elapsedUs": 2060021
+      },
+      {
+        "id": "gk_022",
+        "answer": "Leonardo da Vinci",
+        "elapsedUs": 2194502
+      },
+      {
+        "id": "gk_026",
+        "answer": "Egypt",
+        "elapsedUs": 2124245
+      },
+      {
+        "id": "tr_013",
+        "answer": "No — he is dead",
+        "elapsedUs": 2136177
+      },
+      {
+        "id": "gk_025",
+        "answer": "Mercury",
+        "elapsedUs": 3256627
+      },
+      {
+        "id": "gk_041",
+        "answer": "Na",
+        "elapsedUs": 2668558
+      },
+      {
+        "id": "tr_030",
+        "answer": "1.5 hours",
+        "elapsedUs": 546112
+      },
+      {
+        "id": "lg_030",
+        "answer": "S",
+        "elapsedUs": 1997690
+      },
+      {
+        "id": "math:What is 50% of 120?",
+        "answer": "120",
+        "elapsedUs": 1149801
+      },
+      {
+        "id": "gk_055",
+        "answer": null,
+        "elapsedUs": 21798474
+      }
+    ]
+  },
+  {
+    "mode": "timeAttack",
+    "day": "2026-11-20",
+    "score": 583,
+    "answers": [
+      {
+        "id": "math:3 + 2 = ?",
+        "answer": "5",
+        "elapsedUs": 2571165
+      },
+      {
+        "id": "gk_020",
+        "answer": "8",
+        "elapsedUs": 1568824
+      },
+      {
+        "id": "gk_007",
+        "answer": "Green",
+        "elapsedUs": 1902724
+      },
+      {
+        "id": "gk_003",
+        "answer": null,
+        "elapsedUs": 56962679
+      }
+    ]
+  },
+  {
+    "mode": "timeAttack",
+    "day": "2026-11-20",
+    "score": 2336,
+    "answers": [
+      {
+        "id": "seq:27, 23, 19, 15, 11",
+        "answer": "7",
+        "elapsedUs": 1387094
+      },
+      {
+        "id": "lg_001",
+        "answer": "Can't tell",
+        "elapsedUs": 3056945
+      },
+      {
+        "id": "math:13 − 10 = ?",
+        "answer": "23",
+        "elapsedUs": 533408
+      },
+      {
+        "id": "math:2 × 7 = ?",
+        "answer": "9",
+        "elapsedUs": 696279
+      },
+      {
+        "id": "math:3 + 2 = ?",
+        "answer": "6",
+        "elapsedUs": 1583213
+      },
+      {
+        "id": "tr_005",
+        "answer": "2nd",
+        "elapsedUs": 2629091
+      },
+      {
+        "id": "tr_006",
+        "answer": "Glass",
+        "elapsedUs": 2879230
+      },
+      {
+        "id": "math:15 + 18 = ?",
+        "answer": "33",
+        "elapsedUs": 2863391
+      },
+      {
+        "id": "tr_016",
+        "answer": "Meat",
+        "elapsedUs": 2704188
+      },
+      {
+        "id": "gk_035",
+        "answer": "Ringgit",
+        "elapsedUs": 827961
+      },
+      {
+        "id": "tr_015",
+        "answer": "Neither — yolks are yellow",
+        "elapsedUs": 518328
+      },
+      {
+        "id": "lg_016",
+        "answer": "5",
+        "elapsedUs": 3226516
+      },
+      {
+        "id": "tr_017",
+        "answer": "Halfway",
+        "elapsedUs": 2331307
+      },
+      {
+        "id": "gk_026",
+        "answer": null,
+        "elapsedUs": 27764723
+      }
+    ]
+  },
+  {
+    "mode": "survival",
+    "day": "2026-11-20",
+    "score": 117,
+    "answers": [
+      {
+        "id": "math:16 + 20 = ?",
+        "answer": "36",
+        "elapsedUs": 8312497
+      },
+      {
+        "id": "tr_004",
+        "answer": "17",
+        "elapsedUs": 927430
+      }
+    ]
+  },
+  {
+    "mode": "survival",
+    "day": "2026-11-20",
+    "score": 1371,
+    "answers": [
+      {
+        "id": "lg_005",
+        "answer": "I",
+        "elapsedUs": 3617924
+      },
+      {
+        "id": "gk_007",
+        "answer": "Green",
+        "elapsedUs": 5884761
+      },
+      {
+        "id": "gk_006",
+        "answer": "Pacific",
+        "elapsedUs": 4919271
+      },
+      {
+        "id": "tr_018",
+        "answer": "Mount Everest",
+        "elapsedUs": 4975566
+      },
+      {
+        "id": "tr_016",
+        "answer": "Meat",
+        "elapsedUs": 8198367
+      },
+      {
+        "id": "lg_012",
+        "answer": "3",
+        "elapsedUs": 1625048
+      }
+    ]
+  },
+  {
+    "mode": "survival",
+    "day": "2026-11-20",
+    "score": 0,
+    "answers": [
+      {
+        "id": "gk_012",
+        "answer": null,
+        "elapsedUs": 10032631
+      }
+    ]
+  },
+  {
+    "mode": "survival",
+    "day": "2026-11-20",
+    "score": 308,
+    "answers": [
+      {
+        "id": "tr_006",
+        "answer": "Glass",
+        "elapsedUs": 4598712
+      },
+      {
+        "id": "tr_010",
+        "answer": "Your left hand",
+        "elapsedUs": 4532644
+      },
+      {
+        "id": "gk_016",
+        "answer": "Ant",
+        "elapsedUs": 4973555
+      }
+    ]
+  },
+  {
+    "mode": "survival",
+    "day": "2026-11-20",
+    "score": 0,
+    "answers": [
+      {
+        "id": "math:3 + 2 = ?",
+        "answer": "4",
+        "elapsedUs": 6145768
+      }
+    ]
+  },
+  {
+    "mode": "survival",
+    "day": "2026-11-20",
+    "score": 0,
+    "answers": [
+      {
+        "id": "seq:27, 23, 19, 15, 11",
+        "answer": null,
+        "elapsedUs": 10032631
+      }
+    ]
+  },
+  {
+    "mode": "daily",
+    "day": "2026-11-20",
+    "score": 890,
+    "answers": [
+      {
+        "id": "gk_019",
+        "answer": "Mercury",
+        "elapsedUs": 8866322
+      },
+      {
+        "id": "lg_006",
+        "answer": "Cube",
+        "elapsedUs": 3666823
+      },
+      {
+        "id": "seq:13, 17, 21, 25, 29",
+        "answer": null,
+        "elapsedUs": 10032631
+      },
+      {
+        "id": "tr_008",
+        "answer": "6",
+        "elapsedUs": 4573023
+      },
+      {
+        "id": "gk_015",
+        "answer": "Heart",
+        "elapsedUs": 7817000
+      },
+      {
+        "id": "math:84 ÷ 7 = ?",
+        "answer": "14",
+        "elapsedUs": 9471234
+      },
+      {
+        "id": "gk_028",
+        "answer": "Canberra",
+        "elapsedUs": 3584772
+      },
+      {
+        "id": "math:9 × 7 = ?",
+        "answer": null,
+        "elapsedUs": 12032491
+      }
+    ]
+  },
+  {
+    "mode": "daily",
+    "day": "2026-11-20",
+    "score": 6701,
+    "answers": [
+      {
+        "id": "gk_019",
+        "answer": "Mercury",
+        "elapsedUs": 7585300
+      },
+      {
+        "id": "lg_006",
+        "answer": "Cube",
+        "elapsedUs": 6210162
+      },
+      {
+        "id": "seq:13, 17, 21, 25, 29",
+        "answer": "33",
+        "elapsedUs": 9389474
+      },
+      {
+        "id": "tr_008",
+        "answer": null,
+        "elapsedUs": 10032631
+      },
+      {
+        "id": "gk_015",
+        "answer": "Heart",
+        "elapsedUs": 6242359
+      },
+      {
+        "id": "math:84 ÷ 7 = ?",
+        "answer": "14",
+        "elapsedUs": 1346860
+      },
+      {
+        "id": "gk_028",
+        "answer": "Canberra",
+        "elapsedUs": 1899153
+      },
+      {
+        "id": "math:9 × 7 = ?",
+        "answer": "63",
+        "elapsedUs": 7468579
+      },
+      {
+        "id": "seq:14, 15, 17, 18, 20",
+        "answer": "21",
+        "elapsedUs": 4347361
+      },
+      {
+        "id": "math:89 − 45 = ?",
+        "answer": "44",
+        "elapsedUs": 6814523
+      },
+      {
+        "id": "math:4 × 12 − 20 = ?",
+        "answer": "28",
+        "elapsedUs": 4683849
+      },
+      {
+        "id": "lg_027",
+        "answer": "100",
+        "elapsedUs": 7631076
+      },
+      {
+        "id": "tr_030",
+        "answer": "1 hour",
+        "elapsedUs": 5237578
+      },
+      {
+        "id": "tr_031",
+        "answer": "White",
+        "elapsedUs": 10187762
+      },
+      {
+        "id": "tr_025",
+        "answer": "70",
+        "elapsedUs": 1455926
+      }
+    ]
+  },
+  {
+    "mode": "daily",
+    "day": "2026-11-20",
+    "score": 484,
+    "answers": [
+      {
+        "id": "gk_019",
+        "answer": "Mercury",
+        "elapsedUs": 8953796
+      },
+      {
+        "id": "lg_006",
+        "answer": "Cube",
+        "elapsedUs": 8366243
+      },
+      {
+        "id": "seq:13, 17, 21, 25, 29",
+        "answer": "33",
+        "elapsedUs": 2799003
+      },
+      {
+        "id": "tr_008",
+        "answer": "8",
+        "elapsedUs": 3064870
+      },
+      {
+        "id": "gk_015",
+        "answer": null,
+        "elapsedUs": 10032631
+      },
+      {
+        "id": "math:84 ÷ 7 = ?",
+        "answer": null,
+        "elapsedUs": 12032491
+      }
+    ]
+  },
+  {
+    "mode": "daily",
+    "day": "2026-11-20",
+    "score": 1183,
+    "answers": [
+      {
+        "id": "gk_019",
+        "answer": "Mercury",
+        "elapsedUs": 9567359
+      },
+      {
+        "id": "lg_006",
+        "answer": "Cube",
+        "elapsedUs": 8778206
+      },
+      {
+        "id": "seq:13, 17, 21, 25, 29",
+        "answer": "32",
+        "elapsedUs": 1233015
+      },
+      {
+        "id": "tr_008",
+        "answer": "6",
+        "elapsedUs": 1105013
+      },
+      {
+        "id": "gk_015",
+        "answer": "Heart",
+        "elapsedUs": 3686125
+      },
+      {
+        "id": "math:84 ÷ 7 = ?",
+        "answer": "14",
+        "elapsedUs": 6549755
+      },
+      {
+        "id": "gk_028",
+        "answer": "Canberra",
+        "elapsedUs": 8520700
+      },
+      {
+        "id": "math:9 × 7 = ?",
+        "answer": "63",
+        "elapsedUs": 2590533
+      },
+      {
+        "id": "seq:14, 15, 17, 18, 20",
+        "answer": "22",
+        "elapsedUs": 6937204
+      }
+    ]
+  },
+  {
+    "mode": "daily",
+    "day": "2026-11-20",
+    "score": 5650,
+    "answers": [
+      {
+        "id": "gk_019",
+        "answer": "Mercury",
+        "elapsedUs": 2088240
+      },
+      {
+        "id": "lg_006",
+        "answer": "Cube",
+        "elapsedUs": 6295704
+      },
+      {
+        "id": "seq:13, 17, 21, 25, 29",
+        "answer": "33",
+        "elapsedUs": 5258009
+      },
+      {
+        "id": "tr_008",
+        "answer": "8",
+        "elapsedUs": 8263696
+      },
+      {
+        "id": "gk_015",
+        "answer": "Heart",
+        "elapsedUs": 3756189
+      },
+      {
+        "id": "math:84 ÷ 7 = ?",
+        "answer": "12",
+        "elapsedUs": 8179242
+      },
+      {
+        "id": "gk_028",
+        "answer": "Canberra",
+        "elapsedUs": 1473914
+      },
+      {
+        "id": "math:9 × 7 = ?",
+        "answer": "63",
+        "elapsedUs": 10468404
+      },
+      {
+        "id": "seq:14, 15, 17, 18, 20",
+        "answer": "21",
+        "elapsedUs": 5578939
+      },
+      {
+        "id": "math:89 − 45 = ?",
+        "answer": "44",
+        "elapsedUs": 996590
+      },
+      {
+        "id": "math:4 × 12 − 20 = ?",
+        "answer": "27",
+        "elapsedUs": 1463600
+      },
+      {
+        "id": "lg_027",
+        "answer": "100",
+        "elapsedUs": 6833766
+      },
+      {
+        "id": "tr_030",
+        "answer": "1 hour",
+        "elapsedUs": 7125218
+      },
+      {
+        "id": "tr_031",
+        "answer": "White",
+        "elapsedUs": 4288232
+      },
+      {
+        "id": "tr_025",
+        "answer": "70",
+        "elapsedUs": 1103026
+      }
+    ]
+  },
+  {
+    "mode": "daily",
+    "day": "2026-11-20",
+    "score": 2150,
+    "answers": [
+      {
+        "id": "gk_019",
+        "answer": "Mercury",
+        "elapsedUs": 604931
+      },
+      {
+        "id": "lg_006",
+        "answer": null,
+        "elapsedUs": 10032631
+      },
+      {
+        "id": "seq:13, 17, 21, 25, 29",
+        "answer": "33",
+        "elapsedUs": 8638600
+      },
+      {
+        "id": "tr_008",
+        "answer": "6",
+        "elapsedUs": 3145206
+      },
+      {
+        "id": "gk_015",
+        "answer": "Lungs",
+        "elapsedUs": 6523309
+      },
+      {
+        "id": "math:84 ÷ 7 = ?",
+        "answer": "12",
+        "elapsedUs": 3819489
+      },
+      {
+        "id": "gk_028",
+        "answer": "Canberra",
+        "elapsedUs": 10884476
+      },
+      {
+        "id": "math:9 × 7 = ?",
+        "answer": "63",
+        "elapsedUs": 2608701
+      },
+      {
+        "id": "seq:14, 15, 17, 18, 20",
+        "answer": "21",
+        "elapsedUs": 708346
+      },
+      {
+        "id": "math:89 − 45 = ?",
+        "answer": null,
+        "elapsedUs": 12032491
+      }
+    ]
+  },
+  {
+    "mode": "daily",
+    "day": "2026-11-20",
+    "score": 734,
+    "answers": [
+      {
+        "id": "gk_019",
+        "answer": "Venus",
+        "elapsedUs": 9384188
+      },
+      {
+        "id": "lg_006",
+        "answer": "Cube",
+        "elapsedUs": 3750157
+      },
+      {
+        "id": "seq:13, 17, 21, 25, 29",
+        "answer": "33",
+        "elapsedUs": 7966889
+      },
+      {
+        "id": "tr_008",
+        "answer": "6",
+        "elapsedUs": 2839493
+      },
+      {
+        "id": "gk_015",
+        "answer": "Heart",
+        "elapsedUs": 7127171
+      }
+    ]
+  }
+]

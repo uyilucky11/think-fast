@@ -1,0 +1,25 @@
+{
+  "name": "think-fast-functions",
+  "description": "THINK FAST server: verifies and records leaderboard scores.",
+  "private": true,
+  "main": "lib/src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "copy-bank": "node scripts/copy-bank.mjs",
+    "build": "npm run copy-bank && tsc",
+    "test": "npm run build && node --test lib/test/",
+    "serve": "npm run build && firebase emulators:start",
+    "deploy": "firebase deploy --only functions,firestore"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "google-auth-library": "^11.3.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "~5.9.3"
+  }
+}

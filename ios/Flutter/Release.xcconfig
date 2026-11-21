@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+// Google Sign-In URL scheme etc. (optional; see Firebase.example.xcconfig)
+// Google's test AdMob app id; overridden by Firebase.xcconfig for real builds.
+GAD_APPLICATION_ID = ca-app-pub-3940256099942544~1458002511
+#include? "Firebase.xcconfig"

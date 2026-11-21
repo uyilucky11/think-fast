@@ -1,0 +1,38 @@
+{
+  "category": "logic",
+  "version": 1,
+  "questions": [
+    {"id": "lg_001", "difficulty": "easy", "prompt": "Tom is taller than Ann. Ann is taller than Sam. Who is the shortest?", "answer": "Sam", "wrong": ["Tom", "Ann", "Can't tell"]},
+    {"id": "lg_002", "difficulty": "easy", "prompt": "Odd one out: Apple, Banana, Carrot, Mango", "answer": "Carrot", "wrong": ["Apple", "Banana", "Mango"], "explanation": "A carrot is a vegetable; the rest are fruits."},
+    {"id": "lg_003", "difficulty": "easy", "prompt": "Book is to reading as fork is to …", "answer": "Eating", "wrong": ["Cooking", "Kitchen", "Spoon"]},
+    {"id": "lg_004", "difficulty": "easy", "prompt": "If yesterday was Friday, what day is tomorrow?", "answer": "Sunday", "wrong": ["Saturday", "Monday", "Thursday"]},
+    {"id": "lg_005", "difficulty": "easy", "prompt": "What letter comes next? A, C, E, G, …", "answer": "I", "wrong": ["H", "J", "K"], "explanation": "Skip one letter each time."},
+    {"id": "lg_006", "difficulty": "easy", "prompt": "Odd one out: Circle, Triangle, Square, Cube", "answer": "Cube", "wrong": ["Circle", "Triangle", "Square"], "explanation": "A cube is 3D; the others are flat shapes."},
+    {"id": "lg_007", "difficulty": "easy", "prompt": "Bird is to nest as bee is to …", "answer": "Hive", "wrong": ["Flower", "Honey", "Tree"]},
+    {"id": "lg_008", "difficulty": "easy", "prompt": "A is older than B. C is younger than B. Who is the oldest?", "answer": "A", "wrong": ["B", "C", "Can't tell"]},
+    {"id": "lg_009", "difficulty": "easy", "prompt": "Odd one out: Mercury, Venus, Moon, Mars", "answer": "Moon", "wrong": ["Mercury", "Venus", "Mars"], "explanation": "The Moon is not a planet."},
+    {"id": "lg_010", "difficulty": "easy", "prompt": "Water is to ice as liquid is to …", "answer": "Solid", "wrong": ["Gas", "Cold", "Plasma"]},
+
+    {"id": "lg_011", "difficulty": "medium", "prompt": "If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops Lazzies?", "answer": "Yes", "wrong": ["No", "Only some", "Can't tell"]},
+    {"id": "lg_012", "difficulty": "medium", "prompt": "Odd one out: 2, 3, 5, 9, 11", "answer": "9", "wrong": ["2", "3", "11"], "explanation": "9 is not a prime number."},
+    {"id": "lg_013", "difficulty": "medium", "prompt": "If today is Monday, what day will it be in 10 days?", "answer": "Thursday", "wrong": ["Wednesday", "Friday", "Tuesday"], "explanation": "7 days brings you back to Monday, then 3 more."},
+    {"id": "lg_014", "difficulty": "medium", "prompt": "What letter comes next? Z, X, V, T, …", "answer": "R", "wrong": ["S", "Q", "P"]},
+    {"id": "lg_015", "difficulty": "medium", "prompt": "Some cats are black. All black things are cool. Which must be true?", "answer": "Some cats are cool", "wrong": ["All cats are cool", "No cats are cool", "All cool things are cats"]},
+    {"id": "lg_016", "difficulty": "medium", "prompt": "How many squares are in a 2 × 2 grid (including the big one)?", "answer": "5", "wrong": ["4", "6", "8"], "explanation": "Four small squares plus one large one."},
+    {"id": "lg_017", "difficulty": "medium", "prompt": "What comes next? Monday, Wednesday, Friday, …", "answer": "Sunday", "wrong": ["Saturday", "Tuesday", "Thursday"]},
+    {"id": "lg_018", "difficulty": "medium", "prompt": "What comes next? AB, DE, GH, …", "answer": "JK", "wrong": ["IJ", "KL", "HI"], "explanation": "Two letters, skip one, repeat."},
+    {"id": "lg_019", "difficulty": "medium", "prompt": "If CAT is written as DBU, how is DOG written?", "answer": "EPH", "wrong": ["EOH", "DPH", "FQI"], "explanation": "Each letter moves forward by one."},
+    {"id": "lg_020", "difficulty": "medium", "prompt": "A train leaves at 9:45 and the journey takes 2 hours 30 minutes. When does it arrive?", "answer": "12:15", "wrong": ["11:45", "12:45", "12:30"]},
+    {"id": "lg_021", "difficulty": "medium", "prompt": "Rearrange the letters of LISTEN to make which word?", "answer": "SILENT", "wrong": ["STOLEN", "LINENS", "SALINE"]},
+
+    {"id": "lg_022", "difficulty": "hard", "prompt": "A is the brother of B. B is the sister of C. C is the son of D. How is A related to D?", "answer": "Son", "wrong": ["Daughter", "Brother", "Father"]},
+    {"id": "lg_023", "difficulty": "hard", "prompt": "3 cats catch 3 mice in 3 minutes. How many cats are needed to catch 100 mice in 100 minutes?", "answer": "3", "wrong": ["100", "33", "1"], "explanation": "Each cat catches one mouse every 3 minutes."},
+    {"id": "lg_024", "difficulty": "hard", "prompt": "A clock shows 3:15. What is the angle between the hour and minute hands?", "answer": "7.5°", "wrong": ["0°", "15°", "90°"], "explanation": "The hour hand has moved a quarter of the way from 3 to 4."},
+    {"id": "lg_025", "difficulty": "hard", "prompt": "Five people each shake hands with every other person once. How many handshakes are there?", "answer": "10", "wrong": ["5", "20", "25"], "explanation": "5 × 4 ÷ 2 = 10."},
+    {"id": "lg_026", "difficulty": "hard", "prompt": "If CODE is written as DPEF, how is BALL written?", "answer": "CBMM", "wrong": ["CBLL", "BBMM", "DCNN"]},
+    {"id": "lg_027", "difficulty": "hard", "prompt": "Odd one out: 8, 27, 64, 100, 125", "answer": "100", "wrong": ["8", "27", "125"], "explanation": "The others are cubes: 2³, 3³, 4³, 5³."},
+    {"id": "lg_028", "difficulty": "hard", "prompt": "Sara has 3 brothers. Each brother has 2 sisters. How many girls are in the family?", "answer": "2", "wrong": ["3", "4", "6"], "explanation": "Sara and one other sister."},
+    {"id": "lg_029", "difficulty": "hard", "prompt": "In a race of 10 runners, you overtake the runner in last place. What position are you in?", "answer": "Impossible", "wrong": ["9th", "10th", "1st"], "explanation": "If you were behind the last runner, they wouldn't be last."},
+    {"id": "lg_030", "difficulty": "hard", "prompt": "What letter comes next? J, F, M, A, M, J, J, …", "answer": "A", "wrong": ["S", "J", "M"], "explanation": "First letters of the months: … June, July, August."}
+  ]
+}
