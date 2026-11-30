@@ -61,6 +61,8 @@ android {
 
     buildTypes {
         release {
+            // Extra R8 keep rules (see the file for why each is needed).
+            proguardFiles("proguard-rules.pro")
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {
