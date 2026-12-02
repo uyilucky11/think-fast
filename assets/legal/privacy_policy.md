@@ -2,7 +2,7 @@
 
 Effective date: 30 November 2026
 
-THINK FAST ("the game") is made by Lucky Uyi. This policy explains what information the game collects, why, and the choices you have. Contact us at uyilucky11@gmail.com with any question or request.
+THINK FAST ("the game") is made by Lucky Uyi. This policy explains what information the game collects, why, and the choices you have. Contact us at thinkfast5n@gmail.com with any question or request.
 
 ## Playing without an account
 
@@ -32,7 +32,7 @@ We use Google Firebase (authentication, database, server functions, App Check), 
 
 - **Ad privacy.** Change your ad consent at any time in Settings > Ads > Ad privacy choices (where it applies), or reset your advertising ID in your device settings. On iPhone, you can turn off tracking in Settings > Privacy & Security > Tracking.
 - **Delete your account.** Settings > Account > Delete account permanently deletes your account, your cloud save and your leaderboard scores. Progress stored only on your device stays until you use Settings > Data > Reset progress or uninstall the game.
-- **Requests.** You can ask us for a copy of your data, or to correct or delete it, at uyilucky11@gmail.com.
+- **Requests.** You can ask us for a copy of your data, or to correct or delete it, at thinkfast5n@gmail.com.
 
 ## Data retention
 
