@@ -86,6 +86,12 @@ unit-tested); each mode gets its own `GameRules` preset.
   Level n+1 costs 100 x n more XP (level 2 at 100, 3 at 300, 4 at 600...).
 - Best score per mode, XP, games played and daily history are stored in the
   `stats` Hive box (`ProgressRepository`).
+- **Power-ups** (`features/shop/domain/power_up.dart`), bought with coins in
+  the shop, max one of each per question: **50/50** hides two wrong answers;
+  **Time freeze** stops the clock for 5 s (frozen time isn't part of the
+  answer time); **Skip** moves on with no points, no life lost and the combo
+  kept; **Extra life**, once per game when lives (or Time Attack's clock) run
+  out: one life back or 15 s. Not after a finished daily's 15th question.
 - The game clock advances only from screen frames and each tick is capped
   at 100 ms, so a stalled frame or a backgrounded app never eats the
   player's time. Leaving the app or pressing back pauses the game.
@@ -201,6 +207,16 @@ Android and iOS only (web/desktop builds have neither).
 - **Remove Ads** (`remove_ads`, one-time / non-consumable) removes the
   between-game ads. Settings > Ads has the buy button (store price) and
   *Restore purchases* (required by Apple).
+- **Coin packs** (`coins_100`, `coins_550`, `coins_1200`, consumable) are
+  sold in the **Shop** (coin chip on the home screen). Coins buy power-ups
+  (50/50 20, Time freeze 25, Skip 30, Extra life 60). New accounts get one
+  of each power-up. The wallet lives in `wallets/{uid}`, changed only by the
+  `getWallet`, `buyItems`, `spendItems` and `verifyPurchase` functions;
+  coin packs are credited once per purchase and consumed on Android only
+  after the server has credited them. Power-ups work offline: the device
+  keeps a copy of the wallet and reports each game's use (`spendItems`,
+  idempotent per game id) once the game ends. `submitScore` replays
+  power-ups and refuses a run whose power-ups weren't paid for.
 - **Every purchase is checked on the server** by the `verifyPurchase`
   function with the Google Play Developer API or the App Store Server API
   before it is granted and acknowledged; ownership is stored in
@@ -228,12 +244,14 @@ Android and iOS only (web/desktop builds have neither).
    `android/admob.properties` (copy `admob.example.properties`) and the iOS
    app id as `GAD_APPLICATION_ID` in `ios/Flutter/Firebase.xcconfig`. Under
    Privacy & messaging, create a GDPR message and an IDFA (iOS) message.
-2. **Google Play Console**: create the one-time product `remove_ads`. Under
+2. **Google Play Console**: create the one-time product `remove_ads` and the
+   consumable products `coins_100`, `coins_550`, `coins_1200`. Under
    Users and permissions, invite the Cloud Functions service account
    (`PROJECT_ID@appspot.gserviceaccount.com`) with "View financial data" and
    "Manage orders and subscriptions", and enable the Google Play Android
    Developer API in Google Cloud.
-3. **App Store Connect**: create the non-consumable `remove_ads`; under
+3. **App Store Connect**: create the non-consumable `remove_ads` and the
+   consumables `coins_100`, `coins_550`, `coins_1200`; under
    Users and Access > Integrations > In-App Purchase, create a key, then:
 
    ```powershell

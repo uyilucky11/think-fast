@@ -237,6 +237,11 @@ void main() {
           game.continueNow();
           continue;
         }
+        if (s.phase == GamePhase.lastChance) {
+          // The starter Extra life is offered; turn it down.
+          game.declineRevive();
+          continue;
+        }
         game.tick(const Duration(milliseconds: 90));
         game.tick(const Duration(milliseconds: 90));
         game.tick(const Duration(milliseconds: 90));

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// Store product ids. Create a product with this id in both Google Play
 /// Console (one-time product) and App Store Connect (non-consumable).
+/// Coin packs are listed in `CoinPack` (lib/features/shop/domain).
 abstract final class Products {
   static const String removeAds = 'remove_ads';
 }

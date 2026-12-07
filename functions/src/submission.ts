@@ -2,6 +2,7 @@
 import { InvalidRunError } from './questions';
 import type { RunAnswer } from './replay';
 import { MODES, type Mode } from './rules';
+import { parseGameId, QUESTION_ITEMS, WalletError, type Item } from './wallet';
 
 export interface Submission {
   mode: Mode;
@@ -9,6 +10,10 @@ export interface Submission {
   day: string;
   score: number;
   answers: RunAnswer[];
+  /** Ties the run to its reported power-up use; needed when it used any. */
+  gameId?: string;
+  /** See replay(). */
+  revivedAt: number[];
 }
 
 export const MAX_ANSWERS = 400;
@@ -16,7 +21,7 @@ const MAX_ELAPSED_US = 120_000_000;
 
 export function parseSubmission(data: unknown): Submission {
   if (typeof data !== 'object' || data === null) throw new InvalidRunError('Missing data');
-  const { mode, day, score, answers } = data as Record<string, unknown>;
+  const { mode, day, score, answers, gameId, revivedAt } = data as Record<string, unknown>;
   if (!MODES.includes(mode as Mode)) throw new InvalidRunError('Unknown mode');
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !isRealDate(day)) {
     throw new InvalidRunError('Bad day');
@@ -27,7 +32,7 @@ export function parseSubmission(data: unknown): Submission {
   }
   const parsed = answers.map((raw, index): RunAnswer => {
     if (typeof raw !== 'object' || raw === null) throw new InvalidRunError(`Bad answer #${index + 1}`);
-    const { id, answer, elapsedUs } = raw as Record<string, unknown>;
+    const { id, answer, elapsedUs, powerUps } = raw as Record<string, unknown>;
     if (
       typeof id !== 'string' ||
       id.length === 0 ||
@@ -39,9 +44,46 @@ export function parseSubmission(data: unknown): Submission {
     ) {
       throw new InvalidRunError(`Bad answer #${index + 1}`);
     }
-    return { id, answer: answer as string | null, elapsedUs: elapsedUs as number };
+    if (
+      powerUps !== undefined &&
+      (!Array.isArray(powerUps) ||
+        powerUps.length > QUESTION_ITEMS.length ||
+        powerUps.some((p) => !QUESTION_ITEMS.includes(p as Item)))
+    ) {
+      throw new InvalidRunError(`Bad power-ups #${index + 1}`);
+    }
+    return {
+      id,
+      answer: answer as string | null,
+      elapsedUs: elapsedUs as number,
+      ...(powerUps === undefined ? {} : { powerUps: powerUps as Item[] }),
+    };
   });
-  return { mode: mode as Mode, day, score: score as number, answers: parsed };
+  const revives = revivedAt ?? [];
+  if (
+    !Array.isArray(revives) ||
+    revives.length > 5 ||
+    revives.some((i) => !Number.isSafeInteger(i) || (i as number) < 1 || (i as number) > parsed.length)
+  ) {
+    throw new InvalidRunError('Bad revives');
+  }
+  let id: string | undefined;
+  if (gameId !== undefined && gameId !== null) {
+    try {
+      id = parseGameId(gameId);
+    } catch (error) {
+      if (error instanceof WalletError) throw new InvalidRunError(error.message);
+      throw error;
+    }
+  }
+  return {
+    mode: mode as Mode,
+    day,
+    score: score as number,
+    answers: parsed,
+    revivedAt: revives as number[],
+    ...(id === undefined ? {} : { gameId: id }),
+  };
 }
 
 function isRealDate(day: string): boolean {

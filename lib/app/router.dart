@@ -14,6 +14,7 @@ import '../features/progress/data/progress_repository.dart';
 import '../features/progress/presentation/stats_screen.dart';
 import '../features/settings/presentation/privacy_policy_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/shop/presentation/shop_screen.dart';
 import '../features/splash/presentation/splash_screen.dart';
 
 /// Every route path in the app. Navigate with these, never raw strings.
@@ -26,6 +27,7 @@ abstract final class AppRoutes {
   static const String stats = '/stats';
   static const String leaderboard = '/leaderboard';
   static const String privacy = '/privacy';
+  static const String shop = '/shop';
 
   /// Route pattern for a game; build paths with [game].
   static const String gamePattern = '/game/:mode';
@@ -63,6 +65,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.privacy,
         builder: (context, state) => const PrivacyPolicyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.shop,
+        builder: (context, state) => const ShopScreen(),
       ),
       GoRoute(
         path: AppRoutes.leaderboard,

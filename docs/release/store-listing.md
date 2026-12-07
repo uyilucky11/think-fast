@@ -11,7 +11,8 @@ each store's limit. Edit freely; keep claims true to the game.
 - **Tags:** Trivia, Brain games, Puzzle, Quiz
 - **App icon:** `docs/store/play-icon-512.png`
 - **Feature graphic (1024×500):** still to be made (see release checklist)
-- **Contains ads:** Yes. **In-app purchases:** Yes (Remove Ads).
+- **Contains ads:** Yes. **In-app purchases:** Yes (Remove Ads, coin packs
+  for power-ups).
 
 ### Full description (4000)
 
@@ -35,7 +36,7 @@ FEATURES
 • Plays fully offline too
 • Sound effects, haptics and a reduced-motion option
 
-Free to play with optional ads. A one-time Remove Ads purchase turns off the ads between games.
+Free to play with optional ads. A one-time Remove Ads purchase turns off the ads between games. Optional coin packs buy power-ups: 50/50, Time freeze, Skip and Extra life.
 
 How fast is your brain? Find out now.
 ```

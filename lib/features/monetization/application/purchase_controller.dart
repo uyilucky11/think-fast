@@ -9,6 +9,8 @@ import 'package:hive_ce/hive_ce.dart';
 import '../../../core/firebase/firebase_bootstrap.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../account/application/account_controller.dart';
+import '../../shop/application/wallet_controller.dart';
+import '../../shop/domain/power_up.dart';
 import '../data/purchase_verifier.dart';
 import '../data/store_gateway.dart';
 import '../domain/monetization_config.dart';
@@ -56,9 +58,13 @@ class PurchaseState {
     this.removeAds = false,
     this.busy = false,
     this.message,
+    this.coinPrices = const {},
   });
 
   final bool storeAvailable;
+
+  /// Localised price of each coin pack the store sells.
+  final Map<CoinPack, String> coinPrices;
 
   /// Localised price of Remove Ads; null until the store answers.
   final String? price;
@@ -74,7 +80,9 @@ class PurchaseState {
     bool? removeAds,
     bool? busy,
     String? Function()? message,
+    Map<CoinPack, String>? coinPrices,
   }) => PurchaseState(
+    coinPrices: coinPrices ?? this.coinPrices,
     storeAvailable: storeAvailable ?? this.storeAvailable,
     price: price != null ? price() : this.price,
     removeAds: removeAds ?? this.removeAds,
@@ -117,6 +125,13 @@ class PurchaseController extends Notifier<PurchaseState> {
       final product = await _store.loadProduct(Products.removeAds);
       if (!ref.mounted) return;
       state = state.copyWith(price: () => product?.price);
+      final coinPrices = <CoinPack, String>{};
+      for (final pack in CoinPack.values) {
+        final details = await _store.loadProduct(pack.productId);
+        if (details != null) coinPrices[pack] = details.price;
+      }
+      if (!ref.mounted) return;
+      state = state.copyWith(coinPrices: coinPrices);
       // Google Play doesn't re-send unacknowledged purchases by itself;
       // a silent restore picks them up so none is refunded unnoticed.
       if (defaultTargetPlatform == TargetPlatform.android) {
@@ -134,6 +149,21 @@ class PurchaseController extends Notifier<PurchaseState> {
     state = state.copyWith(busy: true, message: () => null);
     try {
       await _store.buyNonConsumable(Products.removeAds);
+    } on Object catch (error, stack) {
+      _report(error, stack);
+      state = state.copyWith(
+        busy: false,
+        message: () => "Couldn't open the store. Please try again.",
+      );
+    }
+  }
+
+  /// Buys a coin pack. The coins are added once the server confirms it.
+  Future<void> buyCoins(CoinPack pack) async {
+    if (state.busy || !state.coinPrices.containsKey(pack)) return;
+    state = state.copyWith(busy: true, message: () => null);
+    try {
+      await _store.buyConsumable(pack.productId);
     } on Object catch (error, stack) {
       _report(error, stack);
       state = state.copyWith(
@@ -170,14 +200,17 @@ class PurchaseController extends Notifier<PurchaseState> {
 
   Future<void> _handle(List<StorePurchase> purchases) async {
     for (final purchase in purchases) {
-      if (purchase.productId != Products.removeAds) continue;
+      final pack = CoinPack.forProduct(purchase.productId);
+      if (purchase.productId != Products.removeAds && pack == null) continue;
       switch (purchase.status) {
         case StorePurchaseStatus.pending:
           state = state.copyWith(
             busy: true,
-            message: () =>
-                'Payment pending. Ads will be removed once it '
-                'goes through.',
+            message: () => pack != null
+                ? 'Payment pending. Your coins will be added once it '
+                      'goes through.'
+                : 'Payment pending. Ads will be removed once it '
+                      'goes through.',
           );
         case StorePurchaseStatus.canceled:
           state = state.copyWith(busy: false, message: () => null);
@@ -188,7 +221,11 @@ class PurchaseController extends Notifier<PurchaseState> {
           );
         case StorePurchaseStatus.purchased:
         case StorePurchaseStatus.restored:
-          await _verifyAndGrant(purchase);
+          if (pack != null) {
+            await _verifyAndCredit(purchase, pack);
+          } else {
+            await _verifyAndGrant(purchase);
+          }
       }
       if (!ref.mounted) return;
     }
@@ -238,6 +275,45 @@ class PurchaseController extends Notifier<PurchaseState> {
               "Couldn't confirm the purchase yet. It will be "
               'finished next time you open the game online.',
         );
+    }
+  }
+
+  /// A coin pack: the server adds the coins (once per purchase, however
+  /// often it is asked), then the store may consume it.
+  Future<void> _verifyAndCredit(StorePurchase purchase, CoinPack pack) async {
+    const later =
+        "Couldn't confirm the purchase yet. Your coins will be added "
+        'next time you open the game online.';
+    final VerifyOutcome outcome;
+    try {
+      outcome = await ref.read(purchaseVerifierProvider).verify(purchase);
+    } on Object catch (error, stack) {
+      _report(error, stack);
+      state = state.copyWith(busy: false, message: () => later);
+      return;
+    }
+    if (!ref.mounted) return;
+    switch (outcome) {
+      case VerifyOutcome.valid:
+        await ref.read(walletControllerProvider.notifier).credited(pack);
+        try {
+          await _store.complete(purchase, consume: true);
+        } on Object catch (error, stack) {
+          // Retried at next start; the server won't add the coins twice.
+          _report(error, stack);
+        }
+        if (!ref.mounted) return;
+        state = state.copyWith(
+          busy: false,
+          message: () => '${pack.coins} coins added. Thank you!',
+        );
+      case VerifyOutcome.invalid:
+        state = state.copyWith(
+          busy: false,
+          message: () => "This purchase couldn't be verified.",
+        );
+      case VerifyOutcome.retry:
+        state = state.copyWith(busy: false, message: () => later);
     }
   }
 

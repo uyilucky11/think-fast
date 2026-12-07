@@ -14,6 +14,7 @@ import '../../game/domain/game_mode.dart';
 import '../../game/domain/game_state.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../progress/domain/daily_date.dart';
+import '../../shop/application/wallet_controller.dart';
 import '../data/leaderboard_repository.dart';
 import '../domain/leaderboard.dart';
 
@@ -146,12 +147,18 @@ class ScoreSubmitter extends Notifier<SubmissionStatus?> {
       day: DailyDate.key(result.startedAt ?? ref.read(clockProvider)()),
       score: result.score,
       answers: result.answers,
+      gameId: result.gameId.isEmpty ? null : result.gameId,
+      revivedAt: result.revivedAt,
     );
     if (ref.read(currentUserProvider) == null) {
       await _queue(run);
       return;
     }
     state = const SubmissionStatus(SubmissionPhase.sending);
+    // The server only accepts power-ups it has already been told about.
+    if (result.powerUpsUsed.isNotEmpty) {
+      await ref.read(walletControllerProvider.notifier).sync();
+    }
     try {
       final submitted = await repository.submit(run);
       if (!ref.mounted) return;
@@ -188,6 +195,7 @@ class ScoreSubmitter extends Notifier<SubmissionStatus?> {
     if (ref.read(currentUserProvider) == null) return;
     _flushing = true;
     try {
+      await ref.read(walletControllerProvider.notifier).sync();
       final store = ref.read(pendingRunStoreProvider);
       final remaining = PendingRunStore.prune(
         store.read(),

@@ -21,8 +21,13 @@ everything else is already done in the code.
       deploy rules and functions).
 - [ ] AdMob apps, ad units and consent messages: README > "Setting up ads
       and purchases".
-- [ ] Store products `remove_ads` in both stores, and server access for
-      purchase checks (same README section).
+- [ ] Store products in both stores, and server access for purchase checks
+      (same README section): `remove_ads` (one-time / non-consumable) and
+      the coin packs `coins_100`, `coins_550`, `coins_1200` (consumable).
+      Suggested prices: 0.99, 4.99, 9.99 in your currency.
+- [ ] Redeploy functions and Firestore rules (`npm run deploy` in
+      `functions/`): adds `getWallet`, `buyItems`, `spendItems` and the
+      `wallets` rule.
 
 ## 3. App Check **(you)**
 
@@ -72,6 +77,10 @@ Keep `build/symbols` for each release (needed to read crash stack traces).
       own real ads).
 - [ ] Buy Remove Ads with a licence tester (Play) / sandbox account
       (Apple); restore on a second device; delete account.
+- [ ] Buy a coin pack (coins appear once, and the pack can be bought
+      again); buy each power-up with coins; use them in a game, including
+      an Extra life; the score still reaches the leaderboard. Reinstall and
+      sign in: coins and power-ups come back.
 - [ ] Sign in with Google (Android, iOS) and Apple (iOS); progress kept.
 - [ ] Leaderboard shows your score; airplane mode: game still plays.
 
@@ -91,7 +100,9 @@ Keep `build/symbols` for each release (needed to read crash stack traces).
 - [ ] App Store: App Privacy (same file), age rating, export compliance
       (already declared in Info.plist: standard encryption only).
 - [ ] App Review notes: "No login required; the game creates a guest
-      account automatically. Remove Ads can be bought in the sandbox.
+      account automatically. Remove Ads and coin packs can be bought in the
+      sandbox; coins buy power-ups in the Shop (coin button on the home
+      screen).
       Account deletion: Settings > Account > Delete account."
 
 ## Done in code (for reference)

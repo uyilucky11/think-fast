@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,10 @@ import 'package:think_fast/features/progress/domain/progression.dart';
 import 'package:think_fast/features/questions/application/question_providers.dart';
 import 'package:think_fast/features/questions/domain/question.dart';
 import 'package:think_fast/features/questions/domain/question_bank.dart';
+import 'package:think_fast/features/shop/application/wallet_controller.dart';
+import 'package:think_fast/features/shop/data/wallet_repository.dart';
+import 'package:think_fast/features/shop/domain/power_up.dart';
+import 'package:think_fast/features/shop/domain/wallet.dart';
 
 import '../../helpers/test_questions.dart';
 import '../../helpers/test_storage.dart';
@@ -66,10 +71,18 @@ void main() {
     GameMode mode = GameMode.classic,
     GameRules? rules,
     DateTime? now,
+    Wallet? wallet,
   }) {
+    if (wallet != null) {
+      // The device's copy (what the game reads) and the offline "server".
+      statsBox
+        ..put(WalletCache.walletKey, jsonEncode(wallet.toJson()))
+        ..put(LocalWalletRepository.walletKey, jsonEncode(wallet.toJson()));
+    }
     final container = ProviderContainer(
       overrides: [
         statsBoxProvider.overrideWithValue(statsBox),
+        settingsBoxProvider.overrideWithValue(statsBox),
         questionBankProvider.overrideWithValue(bank),
         questionEngineProvider.overrideWithValue(testEngine(bank)),
         clockProvider.overrideWithValue(() => now ?? today),
@@ -558,6 +571,139 @@ void main() {
       final result = g.s.result!;
       expect(result.answers, hasLength(classicLives));
       expect(result.startedAt, today);
+    });
+  });
+
+  group('power-ups', () {
+    Wallet some({int coins = 0}) =>
+        Wallet(coins: coins, items: {for (final p in PowerUp.values) p: 2});
+    int left(_Game g, PowerUp p) =>
+        g.container.read(walletControllerProvider).wallet.count(p);
+
+    test('none can be used without any in the wallet', () {
+      final g = start();
+      for (final p in PowerUp.inQuestion) {
+        expect(g.c.canUse(p), isFalse, reason: p.id);
+        expect(g.c.usePowerUp(p), isFalse);
+      }
+      expect(g.s.powerUpsUsed, isEmpty);
+    });
+
+    test('50/50 hides two wrong answers, which then cannot be picked', () {
+      final g = start(wallet: some());
+      expect(g.c.usePowerUp(PowerUp.fiftyFifty), isTrue);
+      final s = g.s;
+      expect(s.hiddenOptions, hasLength(2));
+      expect(s.hiddenOptions, isNot(contains(s.question.correctIndex)));
+      expect(left(g, PowerUp.fiftyFifty), 1);
+      // Once per question.
+      expect(g.c.canUse(PowerUp.fiftyFifty), isFalse);
+      g.c.answer(s.hiddenOptions.first);
+      expect(g.s.phase, GamePhase.answering, reason: 'hidden: ignored');
+      g.answerRight();
+      expect(g.s.answers.single.powerUps, [PowerUp.fiftyFifty]);
+    });
+
+    test('a time freeze stops the clock for 5 seconds', () {
+      final g = start(wallet: some());
+      g.advance(const Duration(seconds: 1));
+      final before = g.s.remaining;
+      g.c.usePowerUp(PowerUp.freeze);
+      g.advance(GamePowerUps.freezeDuration);
+      expect(g.s.remaining, before);
+      expect(g.s.isFrozen, isFalse);
+      g.advance(const Duration(seconds: 1));
+      expect(g.s.remaining, before - const Duration(seconds: 1));
+      g.answerRight();
+      // The frozen time is not part of the answer time.
+      expect(g.s.answers.single.elapsed, const Duration(seconds: 2));
+    });
+
+    test('skip: no points, no life lost, combo kept, not counted', () {
+      final g = start(wallet: some())
+        ..answerRight()
+        ..c.continueNow()
+        ..answerRight()
+        ..c.continueNow();
+      final before = g.s;
+      expect(g.c.usePowerUp(PowerUp.skip), isTrue);
+      final s = g.s;
+      expect(s.lastOutcome, AnswerOutcome.skipped);
+      expect(s.score, before.score);
+      expect(s.lives, before.lives);
+      expect(s.streak, 2);
+      expect(s.answeredCount, 2);
+      expect(s.answers.last.answer, isNull);
+      expect(s.answers.last.skipped, isTrue);
+      g.c.continueNow();
+      expect(g.s.questionNumber, 4, reason: 'the skipped one was question 3');
+    });
+
+    test('an Extra life is offered at game over, once, and keeps going', () {
+      final g = start(mode: GameMode.survival, wallet: some());
+      g
+        ..answerWrong()
+        ..c.continueNow();
+      expect(g.s.phase, GamePhase.lastChance);
+      expect(g.s.result, isNull);
+      expect(g.c.revive(), isTrue);
+      expect(g.s.phase, GamePhase.answering);
+      expect(g.s.lives, 1);
+      expect(g.s.questionNumber, 2);
+      expect(g.s.revivedAt, [1]);
+      expect(left(g, PowerUp.revive), 1);
+      g
+        ..answerWrong()
+        ..c.continueNow();
+      expect(g.s.phase, GamePhase.over, reason: 'only one per game');
+      expect(g.s.result!.revivedAt, [1]);
+      expect(g.s.result!.powerUpsUsed, {PowerUp.revive: 1});
+    });
+
+    test('turning the Extra life down ends the game', () {
+      final g = start(mode: GameMode.survival, wallet: some());
+      g
+        ..answerWrong()
+        ..c.continueNow()
+        ..c.declineRevive();
+      expect(g.s.phase, GamePhase.over);
+      expect(g.s.result!.revivedAt, isEmpty);
+      expect(left(g, PowerUp.revive), 2);
+    });
+
+    test('offered with enough coins to buy one, not otherwise', () {
+      final rich = start(
+        mode: GameMode.survival,
+        wallet: Wallet(coins: PowerUp.revive.price),
+      );
+      rich
+        ..answerWrong()
+        ..c.continueNow();
+      expect(rich.s.phase, GamePhase.lastChance);
+      expect(rich.c.revive(), isFalse, reason: 'has to buy one first');
+    });
+
+    test('a revive on the shared clock puts time back', () {
+      final g = start(mode: GameMode.timeAttack, wallet: some());
+      g.advance(GameRules.timeAttack.totalTime! + const Duration(seconds: 1));
+      g.c.continueNow();
+      expect(g.s.phase, GamePhase.lastChance);
+      g.c.revive();
+      expect(g.s.remaining, GamePowerUps.reviveTime);
+    });
+
+    test('a finished daily cannot be extended', () {
+      final g = start(
+        mode: GameMode.daily,
+        wallet: some(),
+        rules: const GameRules(questionCount: 2),
+      );
+      g
+        ..answerRight()
+        ..c.continueNow()
+        ..answerWrong()
+        ..c.continueNow();
+      expect(g.s.phase, GamePhase.over);
     });
   });
 }

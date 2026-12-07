@@ -16,6 +16,12 @@ class FakeStoreGateway implements StoreGateway {
   int restores = 0;
   final List<StorePurchase> completed = [];
 
+  /// Coin packs whose purchase sheet was opened.
+  final List<String> consumableBuys = [];
+
+  /// Purchases completed with `consume: true`.
+  final List<StorePurchase> consumed = [];
+
   /// What [restore] re-delivers.
   List<StorePurchase> owned = [];
 
@@ -24,8 +30,9 @@ class FakeStoreGateway implements StoreGateway {
   static StorePurchase purchase(
     StorePurchaseStatus status, {
     bool needsCompletion = true,
+    String productId = Products.removeAds,
   }) => StorePurchase(
-    productId: Products.removeAds,
+    productId: productId,
     status: status,
     token: 'play-token-123456',
     needsCompletion: needsCompletion,
@@ -45,14 +52,20 @@ class FakeStoreGateway implements StoreGateway {
   Future<void> buyNonConsumable(String productId) async => buys++;
 
   @override
+  Future<void> buyConsumable(String productId) async =>
+      consumableBuys.add(productId);
+
+  @override
   Future<void> restore() async {
     restores++;
     if (owned.isNotEmpty) emit(owned);
   }
 
   @override
-  Future<void> complete(StorePurchase purchase) async =>
-      completed.add(purchase);
+  Future<void> complete(StorePurchase purchase, {bool consume = false}) async {
+    completed.add(purchase);
+    if (consume) consumed.add(purchase);
+  }
 }
 
 class FakePurchaseVerifier implements PurchaseVerifier {

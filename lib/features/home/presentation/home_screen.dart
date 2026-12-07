@@ -13,6 +13,7 @@ import '../../game/domain/game_mode.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../progress/domain/player_progress.dart';
 import '../../progress/presentation/level_bar.dart';
+import '../../shop/application/wallet_controller.dart';
 
 /// Main menu: level, play, daily challenge, leaderboard, stats, settings.
 class HomeScreen extends ConsumerStatefulWidget {
@@ -68,15 +69,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Tapping the level opens the stats screen.
-                          Semantics(
-                            button: true,
-                            child: GestureDetector(
-                              key: const Key('home_level_bar'),
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => context.push(AppRoutes.stats),
-                              child: LevelBar(totalXp: progress.totalXp),
-                            ),
+                          Row(
+                            children: [
+                              // Tapping the level opens the stats screen.
+                              Expanded(
+                                child: Semantics(
+                                  button: true,
+                                  child: GestureDetector(
+                                    key: const Key('home_level_bar'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => context.push(AppRoutes.stats),
+                                    child: LevelBar(totalXp: progress.totalXp),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                              const _CoinChip(),
+                            ],
                           ),
                           const Spacer(),
                           const SizedBox(height: AppSpacing.lg),
@@ -187,6 +196,65 @@ class _DailyButton extends StatelessWidget {
               ?.copyWith(color: AppColors.textSecondary),
         ),
       ],
+    );
+  }
+}
+
+/// The player's coins; opens the shop.
+class _CoinChip extends ConsumerWidget {
+  const _CoinChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final coins = ref.watch(
+      walletControllerProvider.select((s) => s.wallet.coins),
+    );
+    return Semantics(
+      button: true,
+      label: 'Shop, $coins coins',
+      child: Material(
+        color: AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: AppColors.highlight.withValues(alpha: 0.6)),
+        ),
+        child: InkWell(
+          key: const Key('home_shop_button'),
+          customBorder: const StadiumBorder(),
+          onTap: () => context.push(AppRoutes.shop),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm + 2,
+              vertical: AppSpacing.xs + 2,
+            ),
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.monetization_on_rounded,
+                    size: 20,
+                    color: AppColors.highlight,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    '$coins',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  const Icon(
+                    Icons.add_circle_rounded,
+                    size: 18,
+                    color: AppColors.accent,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

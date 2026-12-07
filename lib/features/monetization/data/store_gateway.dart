@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 /// A product as the store sells it in the player's country.
 class StoreProduct {
@@ -60,10 +62,16 @@ abstract interface class StoreGateway {
   /// Starts the store's purchase sheet; the result arrives on [purchases].
   Future<void> buyNonConsumable(String productId);
 
+  /// Like [buyNonConsumable], for products bought again and again (coin
+  /// packs). Never consumed automatically: see [complete].
+  Future<void> buyConsumable(String productId);
+
   /// Re-delivers earlier purchases on [purchases] (as restored).
   Future<void> restore();
 
-  Future<void> complete(StorePurchase purchase);
+  /// Finishes [purchase] once it has been granted. With [consume] (coin
+  /// packs) Google Play consumes it so it can be bought again.
+  Future<void> complete(StorePurchase purchase, {bool consume = false});
 }
 
 /// No store: web, desktop, tests.
@@ -83,10 +91,13 @@ class NoStoreGateway implements StoreGateway {
   Future<void> buyNonConsumable(String productId) async {}
 
   @override
+  Future<void> buyConsumable(String productId) async {}
+
+  @override
   Future<void> restore() async {}
 
   @override
-  Future<void> complete(StorePurchase purchase) async {}
+  Future<void> complete(StorePurchase purchase, {bool consume = false}) async {}
 }
 
 /// The `in_app_purchase` plugin (Play Billing on Android, StoreKit on iOS).
@@ -147,25 +158,43 @@ class InAppPurchaseGateway implements StoreGateway {
     return null;
   }
 
-  @override
-  Future<void> buyNonConsumable(String productId) async {
+  PurchaseParam _param(String productId) {
     final details = _products[productId];
     if (details == null) {
       throw StateError('Product $productId has not been loaded.');
     }
-    await _iap.buyNonConsumable(
-      purchaseParam: PurchaseParam(productDetails: details),
-    );
+    return PurchaseParam(productDetails: details);
   }
+
+  @override
+  Future<void> buyNonConsumable(String productId) =>
+      _iap.buyNonConsumable(purchaseParam: _param(productId));
+
+  @override
+  Future<void> buyConsumable(String productId) => _iap.buyConsumable(
+    purchaseParam: _param(productId),
+    // Android: consume only after the server has credited the coins, so a
+    // pack is never lost. (StoreKit finishes it in [complete].)
+    autoConsume: defaultTargetPlatform != TargetPlatform.android,
+  );
 
   @override
   Future<void> restore() => _iap.restorePurchases();
 
   @override
-  Future<void> complete(StorePurchase purchase) async {
+  Future<void> complete(StorePurchase purchase, {bool consume = false}) async {
     final raw = purchase.raw;
-    if (raw is PurchaseDetails && raw.pendingCompletePurchase) {
-      await _iap.completePurchase(raw);
+    if (raw is! PurchaseDetails) return;
+    if (consume && defaultTargetPlatform == TargetPlatform.android) {
+      // Consuming also acknowledges the purchase.
+      final android = _iap
+          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+      final result = await android.consumePurchase(raw);
+      if (result.responseCode != BillingResponse.ok) {
+        throw StateError('Consume failed: ${result.debugMessage}');
+      }
+      return;
     }
+    if (raw.pendingCompletePurchase) await _iap.completePurchase(raw);
   }
 }

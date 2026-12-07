@@ -23,6 +23,8 @@ class RunSubmission {
     required this.day,
     required this.score,
     required this.answers,
+    this.gameId,
+    this.revivedAt = const [],
   });
 
   factory RunSubmission.fromJson(Map<String, Object?> json) {
@@ -30,7 +32,15 @@ class RunSubmission {
     final day = json['day'];
     final score = json['score'];
     final answers = json['answers'];
-    if (mode == null || day is! String || score is! int || answers is! List) {
+    final gameId = json['gameId'];
+    final revivedAt = json['revivedAt'] ?? const <Object?>[];
+    if (mode == null ||
+        day is! String ||
+        score is! int ||
+        answers is! List ||
+        (gameId != null && gameId is! String) ||
+        revivedAt is! List ||
+        revivedAt.any((index) => index is! int)) {
       throw FormatException('Invalid run submission: $json');
     }
     return RunSubmission(
@@ -41,6 +51,8 @@ class RunSubmission {
         for (final answer in answers)
           RunAnswer.fromJson((answer as Map).cast<String, Object?>()),
       ],
+      gameId: gameId as String?,
+      revivedAt: revivedAt.cast<int>(),
     );
   }
 
@@ -54,6 +66,12 @@ class RunSubmission {
   final int score;
   final List<RunAnswer> answers;
 
+  /// Ties the run to the power-ups it used (reported to the server first).
+  final String? gameId;
+
+  /// Answers given when each Extra life was used.
+  final List<int> revivedAt;
+
   String get boardId => mode == GameMode.daily
       ? '${LeaderboardBoards.dailyPrefix}$day'
       : mode.name;
@@ -63,6 +81,8 @@ class RunSubmission {
     'day': day,
     'score': score,
     'answers': [for (final answer in answers) answer.toJson()],
+    'gameId': ?gameId,
+    if (revivedAt.isNotEmpty) 'revivedAt': revivedAt,
   };
 }
 

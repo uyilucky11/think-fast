@@ -12,11 +12,15 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/gradient_background.dart';
 import '../../questions/domain/question.dart';
+import '../../shop/application/wallet_controller.dart';
+import '../../shop/domain/power_up.dart';
 import '../application/game_controller.dart';
 import '../domain/game_mode.dart';
 import '../domain/game_state.dart';
 import 'widgets/answer_option.dart';
 import 'widgets/game_hud.dart';
+import 'widgets/last_chance_overlay.dart';
+import 'widgets/power_up_bar.dart';
 import 'widgets/timer_bar.dart';
 
 /// The in-game screen: question, countdown, answers, lives and score.
@@ -128,7 +132,35 @@ class _GameScreenState extends ConsumerState<GameScreen>
         _isComboTier(streak) ? FeedbackEvent.combo : FeedbackEvent.correct,
       AnswerOutcome.wrong => FeedbackEvent.wrong,
       AnswerOutcome.timeout => FeedbackEvent.timeout,
+      AnswerOutcome.skipped => FeedbackEvent.tap,
     });
+  }
+
+  void _usePowerUp(PowerUp powerUp) {
+    if (_controller.usePowerUp(powerUp)) _feedback.emit(FeedbackEvent.tap);
+  }
+
+  /// Out of a power-up mid-game: pause and open the shop.
+  void _openShop() {
+    _controller.pause();
+    context.push(AppRoutes.shop);
+  }
+
+  Future<void> _buyAndRevive() async {
+    final bought = await ref
+        .read(walletControllerProvider.notifier)
+        .buy(PowerUp.revive);
+    if (!mounted) return;
+    if (bought) {
+      _controller.revive();
+    } else {
+      final message = ref.read(walletControllerProvider).message;
+      if (message != null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
   }
 
   /// Streaks at which the combo multiplier steps up.
@@ -181,9 +213,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
           outcome: s.lastOutcome,
           points: s.lastPoints,
           timeChange: s.lastTimeChange,
+          hiddenOptions: s.hiddenOptions,
+          questionPowerUps: s.questionPowerUps,
+          outOfTime: s.maxLives == null,
         ),
       ),
     );
+    final wallet = ref.watch(walletControllerProvider);
     final resolved = view.phase != GamePhase.answering;
     final intro = _introDone
         ? null
@@ -240,31 +276,55 @@ class _GameScreenState extends ConsumerState<GameScreen>
                               onContinue: _controller.continueNow,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.sm),
+                          PowerUpBar(
+                            counts: wallet.wallet.items,
+                            enabled: {
+                              if (intro == null)
+                                for (final p in PowerUp.inQuestion)
+                                  if (_controller.canUse(p)) p,
+                            },
+                            onUse: _usePowerUp,
+                            onGetMore: resolved || intro != null
+                                ? null
+                                : _openShop,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
                           for (var i = 0; i < view.question.options.length; i++)
                             Padding(
                               padding: const EdgeInsets.only(
                                 bottom: AppSpacing.sm,
                               ),
-                              child: AnswerOption(
-                                // Fresh widgets per question so the previous
-                                // answer's colours never fade into the next.
-                                key: ValueKey('${view.question.id}#$i'),
-                                index: i,
-                                // Hidden until the countdown ends, so nobody
-                                // gets a head start.
-                                text: intro == null
-                                    ? view.question.options[i]
-                                    : '',
-                                state: _optionState(
+                              // A 50/50 fades two wrong answers out.
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: 250),
+                                opacity: view.hiddenOptions.contains(i)
+                                    ? 0.15
+                                    : 1,
+                                child: AnswerOption(
+                                  // Fresh widgets per question so the previous
+                                  // answer's colours never fade into the next.
+                                  key: ValueKey('${view.question.id}#$i'),
                                   index: i,
-                                  resolved: resolved,
-                                  correctIndex: view.question.correctIndex,
-                                  selectedIndex: view.selectedIndex,
+                                  // Hidden until the countdown ends, so nobody
+                                  // gets a head start.
+                                  text: intro == null
+                                      ? view.question.options[i]
+                                      : '',
+                                  state: _optionState(
+                                    index: i,
+                                    resolved: resolved,
+                                    correctIndex: view.question.correctIndex,
+                                    selectedIndex: view.selectedIndex,
+                                  ),
+                                  onTap:
+                                      resolved ||
+                                          view.paused ||
+                                          intro != null ||
+                                          view.hiddenOptions.contains(i)
+                                      ? null
+                                      : () => _controller.answer(i),
                                 ),
-                                onTap: resolved || view.paused || intro != null
-                                    ? null
-                                    : () => _controller.answer(i),
                               ),
                             ),
                         ],
@@ -273,6 +333,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
                   ),
                 ),
               ),
+              if (view.phase == GamePhase.lastChance && !view.paused)
+                LastChanceOverlay(
+                  outOfTime: view.outOfTime,
+                  owned: wallet.wallet.count(PowerUp.revive),
+                  coins: wallet.wallet.coins,
+                  busy: wallet.busy,
+                  onRevive: () => _controller.revive(),
+                  onBuyAndRevive: _buyAndRevive,
+                  onDecline: _controller.declineRevive,
+                ),
               if (view.paused)
                 _PauseOverlay(
                   mode: _mode,
@@ -307,16 +377,37 @@ class _LiveTimerBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (fraction, remaining, running) = ref.watch(
+    final (fraction, remaining, running, frozen) = ref.watch(
       gameControllerProvider(mode).select(
         (s) => (
           s.timeFraction,
           s.remaining,
           s.phase == GamePhase.answering && !s.paused,
+          s.isFrozen && s.phase == GamePhase.answering,
         ),
       ),
     );
-    return TimerBar(fraction: fraction, remaining: remaining, pulse: running);
+    final bar = TimerBar(
+      fraction: fraction,
+      remaining: remaining,
+      pulse: running && !frozen,
+    );
+    if (!frozen) return bar;
+    // An icy tint and a snowflake while a time freeze holds the clock.
+    return Stack(
+      key: const Key('game_timer_frozen'),
+      alignment: Alignment.centerLeft,
+      children: [
+        ColorFiltered(
+          colorFilter: const ColorFilter.mode(
+            Color(0xFF9BE7FF),
+            BlendMode.modulate,
+          ),
+          child: bar,
+        ),
+        const Icon(Icons.ac_unit_rounded, size: 18, color: Colors.white),
+      ],
+    );
   }
 }
 
@@ -363,6 +454,7 @@ class _QuestionCard extends StatelessWidget {
             null => AppColors.outline,
             AnswerOutcome.correct => AppColors.success,
             AnswerOutcome.wrong || AnswerOutcome.timeout => AppColors.error,
+            AnswerOutcome.skipped => AppColors.accent,
           },
           width: 2,
         ),
@@ -372,7 +464,11 @@ class _QuestionCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: constraints.maxHeight - AppSpacing.lg * 2,
+              // Never negative, even in a very short window.
+              minHeight: max(
+                0,
+                constraints.maxHeight - AppSpacing.lg * 2,
+              ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -419,9 +515,11 @@ class _QuestionCard extends StatelessWidget {
                     outcome: outcome,
                     points: points,
                     timeChange: timeChange,
-                    explanation: outcome == AnswerOutcome.correct
-                        ? null
-                        : question.explanation,
+                    explanation:
+                        outcome == AnswerOutcome.wrong ||
+                            outcome == AnswerOutcome.timeout
+                        ? question.explanation
+                        : null,
                   ),
                 ],
               ],
@@ -433,7 +531,8 @@ class _QuestionCard extends StatelessWidget {
 
     if (outcome == null) return card;
 
-    final missed = outcome != AnswerOutcome.correct;
+    final missed =
+        outcome == AnswerOutcome.wrong || outcome == AnswerOutcome.timeout;
     final animate = !MediaQuery.disableAnimationsOf(context);
     return GestureDetector(
       key: const Key('game_continue'),
@@ -486,6 +585,7 @@ class _FeedbackBanner extends StatelessWidget {
       AnswerOutcome.correct => ('+$points', AppColors.success),
       AnswerOutcome.wrong => ('Wrong!', AppColors.error),
       AnswerOutcome.timeout => ("Time's up!", AppColors.error),
+      AnswerOutcome.skipped => ('Skipped', AppColors.accent),
     };
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

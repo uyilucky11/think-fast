@@ -4,9 +4,16 @@
 // unit-tested without talking to Google or Apple.
 import { createPrivateKey, sign } from 'node:crypto';
 
-/** Store product id → entitlement it grants. */
+import { COIN_PACKS } from './wallet';
+
+/** Non-consumable product id → entitlement it grants. */
 export const PRODUCTS = { remove_ads: 'removeAds' } as const;
-export type ProductId = keyof typeof PRODUCTS;
+export type EntitlementProduct = keyof typeof PRODUCTS;
+
+/** An entitlement product, or a coin pack (see COIN_PACKS). */
+export type ProductId = string;
+
+export const isEntitlementProduct = (id: string): id is EntitlementProduct => id in PRODUCTS;
 
 export class InvalidPurchaseError extends Error {}
 
@@ -26,19 +33,22 @@ export function parsePurchaseRequest(data: unknown): PurchaseRequest {
   if (typeof data !== 'object' || data === null) throw new InvalidPurchaseError('Missing data');
   const { platform, productId, token, transactionId } = data as Record<string, unknown>;
   if (platform !== 'android' && platform !== 'ios') throw new InvalidPurchaseError('Bad platform');
-  if (typeof productId !== 'string' || !(productId in PRODUCTS)) {
+  if (
+    typeof productId !== 'string' ||
+    !(Object.hasOwn(PRODUCTS, productId) || Object.hasOwn(COIN_PACKS, productId))
+  ) {
     throw new InvalidPurchaseError('Unknown product');
   }
   if (platform === 'android') {
     if (typeof token !== 'string' || token.length < 10 || token.length > 4096) {
       throw new InvalidPurchaseError('Bad purchase token');
     }
-    return { platform, productId: productId as ProductId, token };
+    return { platform, productId, token };
   }
   if (typeof transactionId !== 'string' || !/^\d{1,30}$/.test(transactionId)) {
     throw new InvalidPurchaseError('Bad transaction id');
   }
-  return { platform, productId: productId as ProductId, transactionId };
+  return { platform, productId, transactionId };
 }
 
 export interface HttpResponse {

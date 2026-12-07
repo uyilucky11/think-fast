@@ -10,6 +10,7 @@ import '../features/leaderboard/application/score_submitter.dart';
 import '../features/monetization/application/ads_controller.dart';
 import '../features/monetization/application/purchase_controller.dart';
 import '../features/progress/application/progress_sync.dart';
+import '../features/shop/application/wallet_controller.dart';
 import 'router.dart';
 
 /// Root widget. Expects to be placed inside a [ProviderScope].
@@ -35,7 +36,10 @@ class _ThinkFastAppState extends ConsumerState<ThinkFastApp> {
           .whenComplete(() => ref.read(adsControllerProvider.notifier).start()),
     );
     _lifecycle = AppLifecycleListener(
-      onResume: () => unawaited(ref.read(onlineServicesProvider).refresh()),
+      onResume: () {
+        unawaited(ref.read(onlineServicesProvider).refresh());
+        unawaited(ref.read(walletControllerProvider.notifier).refresh());
+      },
     );
   }
 
@@ -53,6 +57,7 @@ class _ThinkFastAppState extends ConsumerState<ThinkFastApp> {
       ..listen(progressSyncProvider, (_, _) {})
       ..listen(scoreSubmitterProvider, (_, _) {})
       ..listen(purchaseControllerProvider, (_, _) {})
+      ..listen(walletControllerProvider, (_, _) {})
       ..listen(adsControllerProvider, (_, _) {});
     return MaterialApp.router(
       title: AppInfo.name,

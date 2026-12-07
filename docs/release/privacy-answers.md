@@ -20,7 +20,7 @@ reporting, ad mediation).
 | Personal info > Name | Yes (Google/Apple sign-in) | No | Optional | App functionality, Account management |
 | Personal info > Email address | Yes (Google/Apple sign-in) | No | Optional | Account management |
 | Personal info > User IDs | Yes (account id) | No | Required for online features | App functionality, Fraud prevention |
-| Financial info > Purchase history | Yes (Remove Ads) | No | Optional | App functionality |
+| Financial info > Purchase history | Yes (Remove Ads, coin packs) | No | Optional | App functionality |
 | App activity > Other actions (game progress, scores, answers of submitted games) | Yes | No | Required for online features | App functionality, Fraud prevention |
 | App activity > App interactions | Yes (AdMob) | Yes (Google) | Required | Advertising, Analytics, Fraud prevention |
 | Location > Approximate location (from IP, AdMob) | Yes | Yes (Google) | Required | Advertising, Fraud prevention |

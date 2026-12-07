@@ -4,12 +4,13 @@
 // answers, recomputes the score and records it only if it matches.
 // deleteAccount removes a player and all their data (an App Store and
 // Google Play requirement). verifyPurchase confirms in-app purchases with
-// Google Play / the App Store before granting them.
+// Google Play / the App Store before granting them. getWallet, buyItems
+// and spendItems keep each player's coins and power-ups.
 import { join } from 'node:path';
 
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { defineBoolean, defineSecret, defineString } from 'firebase-functions/params';
 import { logger } from 'firebase-functions/v2';
 import { GoogleAuth } from 'google-auth-library';
@@ -17,6 +18,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 import {
   InvalidPurchaseError,
+  isEntitlementProduct,
   makeAppleJwt,
   parsePurchaseRequest,
   PRODUCTS,
@@ -29,6 +31,22 @@ import {
 import { InvalidRunError, loadBank } from './questions';
 import { replay } from './replay';
 import { boardIdFor, isCurrentDay, parseSubmission, publicName } from './submission';
+import {
+  anyUses,
+  applySpend,
+  buyItems as buyWithCoins,
+  COIN_PACKS,
+  covers,
+  NotEnoughCoinsError,
+  parseBuy,
+  parseSpend,
+  readRecordedUses,
+  readWallet,
+  starterWallet,
+  usesInRun,
+  WalletError,
+  type Wallet,
+} from './wallet';
 
 initializeApp();
 
@@ -63,7 +81,7 @@ export const submitScore = onCall(
     let result;
     try {
       submission = parseSubmission(request.data);
-      result = replay(submission.mode, submission.answers, bank);
+      result = replay(submission.mode, submission.answers, bank, submission.revivedAt);
     } catch (error) {
       if (error instanceof InvalidRunError) {
         logger.warn('Rejected run', { uid, reason: error.message });
@@ -87,9 +105,28 @@ export const submitScore = onCall(
     const entryRef = db.doc(`leaderboards/${boardId}/entries/${uid}`);
     // Server-only bookkeeping; security rules deny all client access.
     const stateRef = db.doc(`serverState/${uid}`);
+    // Power-ups must have been paid for (reported by spendItems) first.
+    const needed = usesInRun(submission.answers, submission.revivedAt);
+    const usesRef = anyUses(needed)
+      ? submission.gameId === undefined
+        ? null
+        : gameUsesRef(db, uid, submission.gameId)
+      : undefined;
+    if (usesRef === null) {
+      logger.warn('Power-ups without a game id', { uid });
+      throw new HttpsError('invalid-argument', 'This score could not be verified.');
+    }
 
     const best = await db.runTransaction(async (tx) => {
-      const [entry, state] = await Promise.all([tx.get(entryRef), tx.get(stateRef)]);
+      const [entry, state, uses] = await Promise.all([
+        tx.get(entryRef),
+        tx.get(stateRef),
+        usesRef ? tx.get(usesRef) : Promise.resolve(null),
+      ]);
+      if (uses && !covers(readRecordedUses(uses.get('uses')), needed)) {
+        logger.warn('Power-ups not paid for', { uid, gameId: submission.gameId });
+        throw new HttpsError('failed-precondition', 'This score could not be verified.');
+      }
       const lastAt = state.get(`lastSubmitAt.${boardId}`);
       if (typeof lastAt === 'number') {
         const gap = now.getTime() - lastAt;
@@ -140,10 +177,14 @@ export const deleteAccount = onCall(
     requireApp(request);
     const db = getFirestore();
     const entries = await db.collectionGroup('entries').where('uid', '==', uid).get();
+    const games = await db.collection(`itemUses/${uid}/games`).get();
     const refs = [
       ...entries.docs.map((doc) => doc.ref),
+      ...games.docs.map((doc) => doc.ref),
       db.doc(`users/${uid}`),
       db.doc(`serverState/${uid}`),
+      // Coins and power-ups belong to the account and go with it.
+      db.doc(`wallets/${uid}`),
       // Purchases stay with the store account and can be restored later.
       db.doc(`entitlements/${uid}`),
     ];
@@ -230,9 +271,36 @@ export const verifyPurchase = onCall(
       return { valid: false, reason: check.reason };
     }
 
-    const entitlement = PRODUCTS[purchase.productId];
     const db = getFirestore();
     const purchaseKey = `${purchase.platform}:${check.purchaseId ?? 'unknown'}`.replace(/\//g, '_');
+
+    if (!isEntitlementProduct(purchase.productId)) {
+      // A coin pack: credit it once, however often it is verified (the app
+      // retries until the store has consumed it).
+      const coins = COIN_PACKS[purchase.productId];
+      const purchaseRef = db.doc(`purchases/${purchaseKey}`);
+      const walletRef = db.doc(`wallets/${uid}`);
+      const outcome = await db.runTransaction(async (tx) => {
+        const [record, wallet] = await Promise.all([tx.get(purchaseRef), loadWallet(tx, walletRef)]);
+        if (record.get('credited') === true) return { credited: false, wallet };
+        const after: Wallet = { ...wallet, coins: wallet.coins + coins };
+        tx.set(walletRef, { ...after, updatedAt: FieldValue.serverTimestamp() });
+        tx.set(purchaseRef, {
+          platform: purchase.platform,
+          productId: purchase.productId,
+          uids: [uid],
+          credited: true,
+          creditedUid: uid,
+          coins,
+          verifiedAt: FieldValue.serverTimestamp(),
+        });
+        return { credited: true, wallet: after };
+      });
+      logger.info('Coins', { uid, productId: purchase.productId, credited: outcome.credited });
+      return { valid: true, credited: outcome.credited, wallet: outcome.wallet };
+    }
+
+    const entitlement = PRODUCTS[purchase.productId];
     await Promise.all([
       db.doc(`entitlements/${uid}`).set(
         { [entitlement]: true, updatedAt: FieldValue.serverTimestamp() },
@@ -252,3 +320,78 @@ export const verifyPurchase = onCall(
     return { valid: true, entitlements: { [entitlement]: true } };
   },
 );
+
+// ------------------------------------------------------------ wallet
+
+function gameUsesRef(db: Firestore, uid: string, gameId: string) {
+  return db.doc(`itemUses/${uid}/games/${gameId}`);
+}
+
+/** The player's wallet; a new account starts with the starter gift. */
+async function loadWallet(
+  tx: Transaction,
+  ref: FirebaseFirestore.DocumentReference,
+): Promise<Wallet> {
+  const doc = await tx.get(ref);
+  if (doc.exists) return readWallet(doc.data());
+  const wallet = starterWallet();
+  tx.set(ref, { ...wallet, updatedAt: FieldValue.serverTimestamp() });
+  return wallet;
+}
+
+function walletCall<T>(
+  name: string,
+  handler: (uid: string, data: unknown) => Promise<T>,
+) {
+  return onCall({ region: 'us-central1', maxInstances: 10, timeoutSeconds: 20 }, async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+    requireApp(request);
+    try {
+      return await handler(uid, request.data);
+    } catch (error) {
+      if (error instanceof WalletError) throw new HttpsError('invalid-argument', error.message);
+      if (error instanceof NotEnoughCoinsError) {
+        throw new HttpsError('failed-precondition', 'Not enough coins.', 'not-enough-coins');
+      }
+      throw error;
+    }
+  });
+}
+
+export const getWallet = walletCall('getWallet', async (uid) => {
+  const db = getFirestore();
+  const ref = db.doc(`wallets/${uid}`);
+  const wallet = await db.runTransaction((tx) => loadWallet(tx, ref));
+  return { wallet };
+});
+
+export const buyItems = walletCall('buyItems', async (uid, data) => {
+  const { item, quantity } = parseBuy(data);
+  const db = getFirestore();
+  const ref = db.doc(`wallets/${uid}`);
+  const wallet = await db.runTransaction(async (tx) => {
+    const after = buyWithCoins(await loadWallet(tx, ref), item, quantity);
+    tx.set(ref, { ...after, updatedAt: FieldValue.serverTimestamp() });
+    return after;
+  });
+  return { wallet };
+});
+
+export const spendItems = walletCall('spendItems', async (uid, data) => {
+  const { gameId, uses } = parseSpend(data);
+  const db = getFirestore();
+  const walletRef = db.doc(`wallets/${uid}`);
+  const usesRef = gameUsesRef(db, uid, gameId);
+  const outcome = await db.runTransaction(async (tx) => {
+    const [record, wallet] = await Promise.all([tx.get(usesRef), loadWallet(tx, walletRef)]);
+    const result = applySpend(wallet, readRecordedUses(record.get('uses')), uses);
+    if (result.accepted) {
+      tx.set(walletRef, { ...result.wallet, updatedAt: FieldValue.serverTimestamp() });
+      tx.set(usesRef, { uses: result.recorded, updatedAt: FieldValue.serverTimestamp() });
+    }
+    return result;
+  });
+  if (!outcome.accepted) logger.warn('Spend refused', { uid, gameId });
+  return { accepted: outcome.accepted, wallet: outcome.wallet };
+});

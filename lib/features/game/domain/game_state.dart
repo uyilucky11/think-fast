@@ -1,6 +1,7 @@
 import '../../progress/domain/player_progress.dart';
 import '../../progress/domain/progression.dart';
 import '../../questions/domain/question.dart';
+import '../../shop/domain/power_up.dart';
 import 'game_mode.dart';
 import 'run_log.dart';
 
@@ -11,12 +12,23 @@ enum GamePhase {
   /// Showing whether the last answer was right before moving on.
   feedback,
 
+  /// The game would be over, but the player may still use an Extra life
+  /// (see [PowerUp.revive]). The clock is stopped.
+  lastChance,
+
   /// The game has ended; [GameState.result] is available.
   over,
 }
 
 /// How the last question ended.
-enum AnswerOutcome { correct, wrong, timeout }
+enum AnswerOutcome {
+  correct,
+  wrong,
+  timeout,
+
+  /// Skipped with [PowerUp.skip]: no points, no life lost, combo kept.
+  skipped,
+}
 
 /// Immutable snapshot of a running game.
 class GameState {
@@ -46,6 +58,12 @@ class GameState {
     this.answers = const [],
     this.feedbackRemaining = Duration.zero,
     this.result,
+    this.gameId = '',
+    this.hiddenOptions = const {},
+    this.freezeRemaining = Duration.zero,
+    this.questionPowerUps = const {},
+    this.powerUpsUsed = const {},
+    this.revivedAt = const [],
   });
 
   final GameMode mode;
@@ -105,6 +123,28 @@ class GameState {
   /// Set once [phase] is [GamePhase.over].
   final GameResult? result;
 
+  /// Random id of this game; ties its power-up spending to its score.
+  final String gameId;
+
+  /// Options hidden by a 50/50 on the current question.
+  final Set<int> hiddenOptions;
+
+  /// Time left on a time freeze; the clock stands still until it runs out.
+  final Duration freezeRemaining;
+
+  /// Power-ups used on the current question (each at most once).
+  final Set<PowerUp> questionPowerUps;
+
+  /// Power-ups used so far in this game.
+  final Map<PowerUp, int> powerUpsUsed;
+
+  /// Number of answers given when each Extra life was used.
+  final List<int> revivedAt;
+
+  bool get isFrozen => freezeRemaining > Duration.zero;
+
+  int powerUpUses(PowerUp powerUp) => powerUpsUsed[powerUp] ?? 0;
+
   bool get hasLives => maxLives != null;
 
   /// Fraction of the time limit still left, 1 → 0.
@@ -135,6 +175,11 @@ class GameState {
     List<RunAnswer>? answers,
     Duration? feedbackRemaining,
     GameResult? result,
+    Set<int>? hiddenOptions,
+    Duration? freezeRemaining,
+    Set<PowerUp>? questionPowerUps,
+    Map<PowerUp, int>? powerUpsUsed,
+    List<int>? revivedAt,
   }) {
     return GameState(
       mode: mode,
@@ -164,6 +209,12 @@ class GameState {
       answers: answers ?? this.answers,
       feedbackRemaining: feedbackRemaining ?? this.feedbackRemaining,
       result: result ?? this.result,
+      gameId: gameId,
+      hiddenOptions: hiddenOptions ?? this.hiddenOptions,
+      freezeRemaining: freezeRemaining ?? this.freezeRemaining,
+      questionPowerUps: questionPowerUps ?? this.questionPowerUps,
+      powerUpsUsed: powerUpsUsed ?? this.powerUpsUsed,
+      revivedAt: revivedAt ?? this.revivedAt,
     );
   }
 }
@@ -184,6 +235,9 @@ class GameResult {
     this.categoryTallies = const {},
     this.answers = const [],
     this.startedAt,
+    this.gameId = '',
+    this.revivedAt = const [],
+    this.powerUpsUsed = const {},
   });
 
   final GameMode mode;
@@ -210,6 +264,15 @@ class GameResult {
 
   /// When the game started (decides which daily challenge it was).
   final DateTime? startedAt;
+
+  /// See [GameState.gameId].
+  final String gameId;
+
+  /// See [GameState.revivedAt].
+  final List<int> revivedAt;
+
+  /// Power-ups used in the game.
+  final Map<PowerUp, int> powerUpsUsed;
 
   bool get isNewBest => score > previousBest;
 
