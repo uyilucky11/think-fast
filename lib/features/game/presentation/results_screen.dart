@@ -8,6 +8,7 @@ import '../../../app/router.dart';
 import '../../../core/audio/game_feedback.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/balloon_burst.dart';
 import '../../../core/widgets/confetti_burst.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/gradient_background.dart';
@@ -27,7 +28,8 @@ class ResultsScreen extends ConsumerStatefulWidget {
 
   final GameResult? result;
 
-  /// Whether this result deserves a celebration (sound and confetti).
+  /// Whether this result deserves a celebration (sound, confetti and
+  /// balloons).
   static bool celebrates(GameResult result) =>
       (result.isNewBest && result.score > 0) || result.leveledUp;
 
@@ -82,8 +84,10 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                   ),
                 ),
               ),
-              if (result != null && ResultsScreen.celebrates(result))
+              if (result != null && ResultsScreen.celebrates(result)) ...[
                 const Positioned.fill(child: ConfettiBurst()),
+                const Positioned.fill(child: BalloonBurst()),
+              ],
             ],
           ),
         ),

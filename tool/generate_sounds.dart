@@ -23,6 +23,9 @@ class Note {
     this.decay = 8,
     this.slideTo,
     this.harmonics = const [1, 0.35, 0.12],
+    this.attack = 0.004,
+    this.vibrato = 0,
+    this.noise = false,
   });
 
   /// Hz.
@@ -41,12 +44,31 @@ class Note {
 
   /// Relative amplitudes of the 1st, 2nd, 3rd… harmonics.
   final List<double> harmonics;
+
+  /// Seconds to fade in; longer gives a brassy swell.
+  final double attack;
+
+  /// Pitch wobble depth as a fraction of the frequency (6 Hz rate).
+  final double vibrato;
+
+  /// A filtered noise burst (a balloon pop) instead of a tone; [frequency]
+  /// sets how bright it is.
+  final bool noise;
 }
+
+/// A balloon pop at [start] seconds.
+List<Note> pop(double start, {double brightness = 0.35}) => [
+  Note(brightness, start, 0.07, volume: 0.9, decay: 70, noise: true),
+  Note(900, start, 0.05, volume: 0.25, decay: 60, slideTo: 300),
+];
+
+/// Brass-like tone: rich harmonics, soft swell.
+const List<double> _brass = [1, 0.7, 0.5, 0.35, 0.2, 0.12];
 
 /// The recipe for each sound.
 Map<GameSound, List<Note>> recipes() {
   // Note frequencies (equal temperament).
-  const c5 = 523.25, e5 = 659.25, g5 = 783.99;
+  const g5 = 783.99;
   const c6 = 1046.5, e6 = 1318.5, g6 = 1568.0, c7 = 2093.0;
   return {
     GameSound.tap: [const Note(1400, 0, 0.04, volume: 0.35, decay: 60)],
@@ -76,16 +98,57 @@ Map<GameSound, List<Note>> recipes() {
       const Note(e6, 0.05, 0.09, volume: 0.45, decay: 25),
       const Note(g6, 0.10, 0.16, volume: 0.45, decay: 16),
     ],
+    // A playful "wah, wah, wah, waaah" on a game without a new best.
     GameSound.gameOver: [
-      const Note(g5, 0, 0.22, volume: 0.5, decay: 6),
-      const Note(e5, 0.18, 0.22, volume: 0.5, decay: 6),
-      const Note(c5, 0.36, 0.5, volume: 0.5, decay: 4),
+      for (final (i, (f, slide)) in const [
+        (311.13, 300.0),
+        (293.66, 283.0),
+        (277.18, 266.0),
+      ].indexed)
+        Note(
+          f,
+          i * 0.26,
+          0.24,
+          volume: 0.42,
+          decay: 2,
+          slideTo: slide,
+          harmonics: _brass,
+          attack: 0.03,
+        ),
+      const Note(
+        261.63,
+        0.78,
+        0.75,
+        volume: 0.42,
+        decay: 1.6,
+        slideTo: 246,
+        harmonics: _brass,
+        attack: 0.04,
+        vibrato: 0.025,
+      ),
     ],
+    // A bouncy fanfare, then balloons popping, for a new best or level up.
     GameSound.celebrate: [
-      const Note(c6, 0, 0.14, volume: 0.45, decay: 14),
-      const Note(e6, 0.09, 0.14, volume: 0.45, decay: 14),
-      const Note(g6, 0.18, 0.14, volume: 0.45, decay: 14),
-      const Note(c7, 0.27, 0.5, volume: 0.45, decay: 5),
+      const Note(c6 / 2, 0, 0.11, volume: 0.4, decay: 10, harmonics: _brass),
+      const Note(e6 / 2, 0.1, 0.11, volume: 0.4, decay: 10, harmonics: _brass),
+      const Note(g6 / 2, 0.2, 0.11, volume: 0.4, decay: 10, harmonics: _brass),
+      const Note(
+        c6,
+        0.3,
+        0.55,
+        volume: 0.36,
+        decay: 3,
+        harmonics: _brass,
+        vibrato: 0.01,
+      ),
+      const Note(e6, 0.3, 0.55, volume: 0.2, decay: 3, harmonics: _brass),
+      const Note(g6, 0.3, 0.55, volume: 0.16, decay: 3),
+      ...pop(0.62),
+      ...pop(0.80, brightness: 0.5),
+      ...pop(0.93, brightness: 0.28),
+      ...pop(1.12, brightness: 0.42),
+      const Note(c7, 1.0, 0.3, volume: 0.18, decay: 14),
+      const Note(e6 * 2, 1.08, 0.3, volume: 0.14, decay: 14),
     ],
   };
 }
@@ -93,24 +156,34 @@ Map<GameSound, List<Note>> recipes() {
 Float64List render(List<Note> notes) {
   final end = notes.map((n) => n.start + n.length).reduce(max);
   final samples = Float64List((end * sampleRate).ceil() + 1);
-  for (final note in notes) {
+  for (final (index, note) in notes.indexed) {
     final first = (note.start * sampleRate).round();
+    // Fixed seed per note keeps the noise (and the files) deterministic.
+    final random = Random(index + 1);
+    var filtered = 0.0;
     final count = (note.length * sampleRate).round();
     var phase = 0.0;
     for (var i = 0; i < count && first + i < samples.length; i++) {
       final t = i / sampleRate;
       final progress = i / count;
       final slide = note.slideTo;
-      final frequency = slide == null
-          ? note.frequency
-          : note.frequency + (slide - note.frequency) * progress;
-      phase += 2 * pi * frequency / sampleRate;
       var wave = 0.0;
-      for (var h = 0; h < note.harmonics.length; h++) {
-        wave += note.harmonics[h] * sin(phase * (h + 1));
+      if (note.noise) {
+        // One-pole low-pass filtered noise; frequency (0..1) is brightness.
+        filtered += note.frequency * (random.nextDouble() * 2 - 1 - filtered);
+        wave = filtered * 2.5;
+      } else {
+        var frequency = slide == null
+            ? note.frequency
+            : note.frequency + (slide - note.frequency) * progress;
+        frequency *= 1 + note.vibrato * sin(2 * pi * 6 * t);
+        phase += 2 * pi * frequency / sampleRate;
+        for (var h = 0; h < note.harmonics.length; h++) {
+          wave += note.harmonics[h] * sin(phase * (h + 1));
+        }
       }
-      // 4 ms attack avoids clicks; exponential decay; 8 ms release at the end.
-      final attack = min(1.0, t / 0.004);
+      // Short attack avoids clicks; exponential decay; 8 ms release at the end.
+      final attack = min(1.0, t / note.attack);
       final release = min(1.0, (count - i) / (0.008 * sampleRate));
       samples[first + i] +=
           wave * note.volume * attack * release * exp(-note.decay * t);

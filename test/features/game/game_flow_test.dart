@@ -13,6 +13,7 @@ import 'package:think_fast/core/theme/app_colors.dart';
 import 'package:think_fast/features/game/application/game_controller.dart';
 import 'package:go_router/go_router.dart';
 import 'package:think_fast/app/router.dart';
+import 'package:think_fast/core/widgets/balloon_burst.dart';
 import 'package:think_fast/core/widgets/confetti_burst.dart';
 import 'package:think_fast/core/widgets/game_button.dart';
 import 'package:think_fast/features/game/domain/game_mode.dart';
@@ -519,6 +520,7 @@ void main() {
       await finishByMissing(tester, classicLives);
       expect(sounds.played.last, GameSound.celebrate);
       expect(find.byType(ConfettiBurst), findsOneWidget);
+      expect(find.byType(BalloonBurst), findsOneWidget);
 
       await tapVisible(tester, find.text('PLAY AGAIN'));
       await pumpFor(tester, const Duration(milliseconds: 400));
@@ -526,6 +528,7 @@ void main() {
       await finishByMissing(tester, classicLives);
       expect(sounds.played.last, GameSound.gameOver);
       expect(find.byType(ConfettiBurst), findsNothing);
+      expect(find.byType(BalloonBurst), findsNothing);
     });
 
     testWidgets('no sound at all when sound is switched off', (tester) async {
@@ -564,5 +567,27 @@ void main() {
     );
     expect(find.byKey(const Key('confetti_burst')), findsOneWidget);
     await tester.pump(ConfettiBurst.duration);
+  });
+
+  testWidgets('balloons are skipped when the system reduces motion', (
+    tester,
+  ) async {
+    Widget balloons({required bool reduceMotion}) => MediaQuery(
+      data: MediaQueryData(disableAnimations: reduceMotion),
+      child: const Directionality(
+        textDirection: TextDirection.ltr,
+        child: BalloonBurst(),
+      ),
+    );
+    await tester.pumpWidget(balloons(reduceMotion: true));
+    expect(find.byKey(const Key('balloon_burst')), findsNothing);
+
+    await tester.pumpWidget(balloons(reduceMotion: false));
+    expect(find.byKey(const Key('balloon_burst')), findsOneWidget);
+    // Paint every phase, pops included, without errors.
+    for (var ms = 0; ms <= BalloonBurst.duration.inMilliseconds; ms += 100) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
   });
 }

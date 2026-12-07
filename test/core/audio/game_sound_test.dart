@@ -36,7 +36,12 @@ void main() {
           reason: 'data chunk covers the whole file',
         );
         final seconds = (bytes.length - 44) / 2 / generator.sampleRate;
-        expect(seconds, inInclusiveRange(0.02, 1.0), reason: 'short effect');
+        // The end-of-game jingles may run longer than in-game effects.
+        final limit =
+            const {GameSound.gameOver, GameSound.celebrate}.contains(sound)
+            ? 2.0
+            : 1.0;
+        expect(seconds, inInclusiveRange(0.02, limit), reason: 'short effect');
 
         // The committed file matches the generator, so edits to a recipe
         // cannot be forgotten.
