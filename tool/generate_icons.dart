@@ -1,7 +1,7 @@
 // Renders the THINK FAST app icon at every size Google Play, the App Store
 // and the web need, as PNG files. Pure Dart, no packages: the artwork (a
-// white lightning bolt on a glowing cyan-to-violet disc over the game's
-// night-blue background) is drawn from shapes, like the in-app logo.
+// cyan-to-violet brain split by a white lightning bolt, glowing over the
+// game's night-blue background) is drawn from shapes.
 //
 //   dart run tool/generate_icons.dart
 //
@@ -121,6 +121,10 @@ Rgba _over(Rgba dst, Rgba src) {
 }
 
 // -------------------------------------------------------------------- shapes
+//
+// The mark is a brain (two hemispheres, each a union of overlapping lobes)
+// split down the middle by a white lightning bolt. Shapes are described as
+// signed distances in "mark" space, a unit box centred on the icon.
 
 /// The bolt, in a unit box (original outline).
 const List<(double, double)> _bolt = [
@@ -132,6 +136,40 @@ const List<(double, double)> _bolt = [
   (0.54, 0.40),
   (0.68, 0.04),
 ];
+
+/// Lobes of the left hemisphere (x, y, radius); the right one mirrors it.
+/// They are blended with a smooth union, so the outline stays gently bumpy.
+const List<(double, double, double)> _lobes = [
+  (0.37, 0.24, 0.15), // top, by the midline
+  (0.22, 0.33, 0.15), // frontal
+  (0.14, 0.50, 0.14), // side
+  (0.22, 0.66, 0.14), // lower side
+  (0.37, 0.73, 0.14), // bottom
+  (0.36, 0.48, 0.18), // centre filler
+];
+const double _lobeBlend = 0.035;
+
+/// Folds of the left hemisphere, each a wave y = y0 + amp * sin(x * freq +
+/// phase) from x0 to x1; the right hemisphere mirrors them.
+const List<(double, double, double, double, double)> _folds = [
+  // (x0, x1, y0, amp, phase)
+  (0.05, 0.36, 0.34, 0.040, 1.0),
+  (0.18, 0.50, 0.51, 0.040, 3.4),
+  (0.06, 0.35, 0.67, 0.036, 5.2),
+];
+const double _foldFreq = 21;
+
+/// Where the bolt sits in mark space, and its size.
+const double _boltSize = 0.78;
+const double _boltX = 0.5 - _boltSize / 2 + 0.01;
+const double _boltY = 0.5 - _boltSize / 2 + 0.02;
+
+/// Width of the dark channel that separates the bolt and midline from the
+/// hemispheres, and of the folds.
+const double _gap = 0.032;
+const double _fold = 0.020;
+
+double _len(double x, double y) => math.sqrt(x * x + y * y);
 
 bool _inBolt(double x, double y) {
   var inside = false;
@@ -145,18 +183,75 @@ bool _inBolt(double x, double y) {
   return inside;
 }
 
+/// Signed distance to the bolt (negative inside), in mark space.
+double _boltDistance(double x, double y) {
+  final bx = (x - _boltX) / _boltSize;
+  final by = (y - _boltY) / _boltSize;
+  var best = double.infinity;
+  for (var i = 0, j = _bolt.length - 1; i < _bolt.length; j = i++) {
+    final (ax, ay) = _bolt[j];
+    final (cx, cy) = _bolt[i];
+    final ex = cx - ax, ey = cy - ay;
+    final t = (((bx - ax) * ex + (by - ay) * ey) / (ex * ex + ey * ey))
+        .clamp(0.0, 1.0);
+    best = math.min(best, _len(bx - ax - ex * t, by - ay - ey * t));
+  }
+  return (_inBolt(bx, by) ? -best : best) * _boltSize;
+}
+
+/// Polynomial smooth minimum: blends two distance fields over [k].
+double _smin(double a, double b, double k) {
+  final h = (0.5 + 0.5 * (b - a) / k).clamp(0.0, 1.0);
+  return b + (a - b) * h - k * h * (1 - h);
+}
+
+/// Signed distance to the brain silhouette (negative inside), in mark
+/// space, and the distance to the nearest fold line.
+(double, double) _brain(double x, double y) {
+  // Fold the right hemisphere onto the left one.
+  final lx = x > 0.5 ? 1 - x : x;
+  var outline = double.infinity;
+  for (final (cx, cy, r) in _lobes) {
+    final d = _len(lx - cx, y - cy) - r;
+    outline = outline.isInfinite ? d : _smin(outline, d, _lobeBlend);
+  }
+  var fold = double.infinity;
+  if (outline > 0) return (outline, fold); // folds only matter inside
+  for (final (x0, x1, y0, amp, phase) in _folds) {
+    const steps = 16;
+    double fy(double fx) => y0 + amp * math.sin(fx * _foldFreq + phase);
+    var px = x0, py = fy(x0);
+    for (var i = 1; i <= steps; i++) {
+      final qx = x0 + (x1 - x0) * i / steps, qy = fy(qx);
+      final ex = qx - px, ey = qy - py;
+      final t = (((lx - px) * ex + (y - py) * ey) / (ex * ex + ey * ey))
+          .clamp(0.0, 1.0);
+      fold = math.min(fold, _len(lx - px - ex * t, y - py - ey * t));
+      px = qx;
+      py = qy;
+    }
+  }
+  return (outline, fold);
+}
+
 /// Colour of the icon at (x, y) in 0..1 coordinates.
 Rgba _sample(double x, double y, IconStyle style) {
-  final discR = style == IconStyle.full ? 0.36 : 0.27;
-  const cx = 0.5;
-  const cy = 0.5;
-  final boltSize = discR * 2 * 0.66;
-  final bx = (x - (cx - boltSize / 2)) / boltSize;
-  final by = (y - (cy - boltSize / 2)) / boltSize;
-  final onBolt = bx >= 0 && bx <= 1 && by >= 0 && by <= 1 && _inBolt(bx, by);
+  // Mark size: the full icon fills most of the square; the adaptive
+  // foreground keeps the mark inside Android's 66/108 safe circle.
+  final markSize = style == IconStyle.full ? 0.74 : 0.56;
+  final mx = (x - 0.5) / markSize + 0.5;
+  final my = (y - 0.5) / markSize + 0.5;
+
+  final boltD = _boltDistance(mx, my);
+  final (brainD, foldD) = _brain(mx, my);
+  // The bolt and the midline cut a channel through the brain.
+  final channel = math.min(boltD, (mx - 0.5).abs() - _gap * 0.35);
+  final onBrain = brainD <= 0 && channel > _gap;
+  final onFold = onBrain && foldD < _fold / 2 && brainD < -_fold;
+  final onBolt = boltD <= 0;
 
   if (style == IconStyle.monochrome) {
-    return onBolt ? _white : (0, 0, 0, 0);
+    return (onBrain && !onFold) || onBolt ? _white : (0, 0, 0, 0);
   }
 
   Rgba colour = style == IconStyle.full
@@ -167,28 +262,32 @@ Rgba _sample(double x, double y, IconStyle style) {
             _violet.$1,
             _violet.$2,
             _violet.$3,
-            0.22 *
-                math.max(
-                  0,
-                  1 -
-                      math.sqrt(math.pow(x - 0.85, 2) + math.pow(y - 0.1, 2)) /
-                          0.7,
-                ),
+            0.25 * math.max(0, 1 - _len(x - 0.85, y - 0.1) / 0.75),
           ),
         )
       : (0, 0, 0, 0);
 
-  final d = math.sqrt(math.pow(x - cx, 2) + math.pow(y - cy, 2));
-  if (style == IconStyle.full && d > discR && d < discR * 1.45) {
-    // Cyan glow around the disc.
-    final t = 1 - (d - discR) / (discR * 0.45);
-    colour = _over(colour, (_cyan.$1, _cyan.$2, _cyan.$3, 0.38 * t * t));
+  if (style == IconStyle.full && brainD > 0 && brainD < 0.16) {
+    // Cyan glow around the brain.
+    final t = 1 - brainD / 0.16;
+    colour = _over(colour, (_cyan.$1, _cyan.$2, _cyan.$3, 0.30 * t * t));
   }
-  if (d <= discR) {
-    final t = ((x - (cx - discR)) + (y - (cy - discR))) / (4 * discR);
-    colour = _over(colour, _mix(_cyan, _violet, t.clamp(0.0, 1.0)));
+  if (onBrain) {
+    final t = ((mx - 0.05) + (my - 0.12)) / 1.6;
+    var fill = _mix(_cyan, _violet, t.clamp(0.0, 1.0));
+    // A soft highlight on the upper lobes gives the brain some volume.
+    final shine = math.max(0, 1 - _len(mx - 0.32, my - 0.22) / 0.32);
+    fill = _over(fill, (255, 255, 255, 0.22 * shine));
+    colour = _over(colour, fill);
+    if (onFold) {
+      colour = _over(colour, (_bgBottom.$1, _bgBottom.$2, _bgBottom.$3, 0.55));
+    }
   }
-  if (onBolt) colour = _over(colour, _white);
+  if (onBolt) {
+    // Warm the bolt's tip slightly with the game's gold.
+    final t = ((my - _boltY) / _boltSize).clamp(0.0, 1.0);
+    colour = _over(colour, _mix(_white, (255, 224, 130, 1), t * 0.8));
+  }
   return colour;
 }
 

@@ -53,7 +53,7 @@ void main() {
     );
   });
 
-  test('the bolt is visible on the disc (sanity check of the artwork)', () {
+  test('the bolt is visible on the brain (sanity check of the artwork)', () {
     final pixels = icons.render(64, icons.IconStyle.full);
     int at(int x, int y, int channel) => pixels[(y * 64 + x) * 4 + channel];
     // Centre of the bolt is white; a corner is the dark background.
