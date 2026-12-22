@@ -465,10 +465,7 @@ class _QuestionCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(
               // Never negative, even in a very short window.
-              minHeight: max(
-                0,
-                constraints.maxHeight - AppSpacing.lg * 2,
-              ),
+              minHeight: max(0, constraints.maxHeight - AppSpacing.lg * 2),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

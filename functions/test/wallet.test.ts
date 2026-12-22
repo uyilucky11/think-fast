@@ -86,7 +86,7 @@ describe('wallet', () => {
   });
 
   test('coin packs are known products', () => {
-    for (const productId of ['coins_100', 'coins_550', 'coins_1200', 'remove_ads']) {
+    for (const productId of ['coins_100', 'coins_550', 'coins_1200', 'coins_2500', 'remove_ads']) {
       assert.equal(parsePurchaseRequest({ platform: 'android', productId, token: 'x'.repeat(20) }).productId, productId);
     }
     assert.throws(() => parsePurchaseRequest({ platform: 'android', productId: 'coins_9999', token: 'x'.repeat(20) }));

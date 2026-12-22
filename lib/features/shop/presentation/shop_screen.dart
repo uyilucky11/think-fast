@@ -239,6 +239,7 @@ class _CoinPackTile extends StatelessWidget {
       CoinPack.small => null,
       CoinPack.medium => '+10% bonus',
       CoinPack.large => '+20% bonus',
+      CoinPack.huge => '+25% bonus',
     };
     return Card(
       child: ListTile(

@@ -57,7 +57,8 @@ abstract final class GamePowerUps {
 enum CoinPack {
   small('coins_100', 100),
   medium('coins_550', 550),
-  large('coins_1200', 1200);
+  large('coins_1200', 1200),
+  huge('coins_2500', 2500);
 
   const CoinPack(this.productId, this.coins);
 
