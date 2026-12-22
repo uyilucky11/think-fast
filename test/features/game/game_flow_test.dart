@@ -99,6 +99,17 @@ void main() {
     await tester.tap(finder);
   }
 
+  /// Closes the "Wanna try again?" mascot on the results screen, waiting
+  /// for it to pop up first, so the buttons underneath can be tapped.
+  Future<void> closeTryAgain(WidgetTester tester) async {
+    await pumpFor(tester, const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('try_again_popup')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('try_again_no')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('try_again_popup')), findsNothing);
+  }
+
   /// Opens the app and starts [mode] the way a player would.
   Future<void> startGame(
     WidgetTester tester, {
@@ -282,6 +293,7 @@ void main() {
     expect(find.text('+12 XP'), findsOneWidget);
     expect(find.byKey(const Key('results_daily_streak')), findsNothing);
 
+    await closeTryAgain(tester);
     await tapVisible(tester, find.text('PLAY AGAIN'));
     await pumpFor(tester, const Duration(milliseconds: 400));
     await pumpFor(tester, GameScreen.introDuration);
@@ -390,6 +402,12 @@ void main() {
     expect(find.text('PLAY AGAIN'), findsNothing);
     expect(find.byKey(const Key('results_daily_streak')), findsOneWidget);
     expect(progress().dailyScore(today), score);
+    await pumpFor(tester, const Duration(seconds: 3));
+    expect(
+      find.byKey(const Key('try_again_popup')),
+      findsNothing,
+      reason: 'the daily challenge has no second try',
+    );
 
     await tapVisible(tester, find.text('Home'));
     await tester.pumpAndSettle();
@@ -408,6 +426,63 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 
+  testWidgets('a happy emoji for a right answer, a sad one for a miss', (
+    tester,
+  ) async {
+    const happy = ['😄', '🤩', '😎', '🥳', '😁'];
+    const sad = ['😢', '😞', '😭', '😟', '🙁'];
+    String emoji() =>
+        tester.widget<Text>(find.byKey(const Key('game_feedback_emoji'))).data!;
+
+    await startGame(tester);
+    expect(find.byKey(const Key('game_feedback_emoji')), findsNothing);
+
+    await tapOption(tester, gameState(tester).question.correctIndex);
+    expect(happy, contains(emoji()));
+    await tester.tap(find.byKey(const Key('game_continue')));
+    await tester.pump();
+
+    await tapOption(tester, wrongIndex(gameState(tester)));
+    expect(sad, contains(emoji()));
+    await tester.tap(find.byKey(const Key('game_continue')));
+    await tester.pump();
+
+    await pumpFor(tester, gameState(tester).timeLimit);
+    expect(sad, contains(emoji()), reason: "time's up is a miss too");
+  });
+
+  testWidgets('the mascot asks "Wanna try again?" and starts a new game', (
+    tester,
+  ) async {
+    await startGame(tester);
+    await finishByMissing(tester, classicLives);
+    expect(find.byType(ResultsScreen), findsOneWidget);
+    expect(find.byKey(const Key('try_again_popup')), findsNothing);
+
+    await pumpFor(tester, const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Wanna try again?'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('try_again_yes')));
+    await pumpFor(tester, const Duration(milliseconds: 400));
+    await pumpFor(tester, GameScreen.introDuration);
+    expect(find.byType(GameScreen), findsOneWidget);
+    final fresh = gameState(tester);
+    expect(fresh.questionNumber, 1);
+    expect(fresh.lives, classicLives);
+  });
+
+  testWidgets('tapping outside the mascot closes it', (tester) async {
+    await startGame(tester);
+    await finishByMissing(tester, classicLives);
+    await pumpFor(tester, const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('try_again_popup')), findsNothing);
+    expect(find.byType(ResultsScreen), findsOneWidget);
+  });
+
   testWidgets('home level bar picks up XP from a finished game', (
     tester,
   ) async {
@@ -420,6 +495,7 @@ void main() {
     await finishByMissing(tester, classicLives);
     // 5 correct x10 + best streak 5 x2.
     expect(find.text('+60 XP'), findsOneWidget);
+    await closeTryAgain(tester);
     await tapVisible(tester, find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.text('60 / 100 XP'), findsOneWidget);
@@ -522,6 +598,7 @@ void main() {
       expect(find.byType(ConfettiBurst), findsOneWidget);
       expect(find.byType(BalloonBurst), findsOneWidget);
 
+      await closeTryAgain(tester);
       await tapVisible(tester, find.text('PLAY AGAIN'));
       await pumpFor(tester, const Duration(milliseconds: 400));
       await pumpFor(tester, GameScreen.introDuration);

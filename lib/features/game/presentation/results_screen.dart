@@ -18,6 +18,7 @@ import '../../progress/presentation/level_bar.dart';
 import '../domain/game_mode.dart';
 import '../domain/game_state.dart';
 import 'mode_style.dart';
+import 'widgets/try_again_popup.dart';
 
 /// End-of-game summary.
 ///
@@ -33,15 +34,34 @@ class ResultsScreen extends ConsumerStatefulWidget {
   static bool celebrates(GameResult result) =>
       (result.isNewBest && result.score > 0) || result.leveledUp;
 
+  /// Whether the "Wanna try again?" mascot pops up. Not for the daily
+  /// challenge, which has one attempt per day.
+  static bool offersTryAgain(GameResult result) =>
+      result.mode != GameMode.daily;
+
+  /// How long after the screen opens the mascot pops up: long enough to
+  /// see the score first (and the confetti, when there is some).
+  static Duration tryAgainDelay(GameResult result) => celebrates(result)
+      ? const Duration(milliseconds: 2500)
+      : const Duration(milliseconds: 1500);
+
   @override
   ConsumerState<ResultsScreen> createState() => _ResultsScreenState();
 }
 
 class _ResultsScreenState extends ConsumerState<ResultsScreen> {
+  Timer? _tryAgainTimer;
+  bool _showTryAgain = false;
+
   @override
   void initState() {
     super.initState();
     final result = widget.result;
+    if (result != null && ResultsScreen.offersTryAgain(result)) {
+      _tryAgainTimer = Timer(ResultsScreen.tryAgainDelay(result), () {
+        if (mounted) setState(() => _showTryAgain = true);
+      });
+    }
     if (result != null) {
       // After the first frame, so the sound lines up with the screen.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -58,12 +78,26 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   }
 
   @override
+  void dispose() {
+    _tryAgainTimer?.cancel();
+    super.dispose();
+  }
+
+  void _closeTryAgain() => setState(() => _showTryAgain = false);
+
+  @override
   Widget build(BuildContext context) {
     final result = widget.result;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_leave(context, ref, AppRoutes.home));
+        if (didPop) return;
+        // Back closes the mascot first, then leaves.
+        if (_showTryAgain) {
+          _closeTryAgain();
+        } else {
+          unawaited(_leave(context, ref, AppRoutes.home));
+        }
       },
       child: Scaffold(
         body: GradientBackground(
@@ -88,6 +122,16 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                 const Positioned.fill(child: ConfettiBurst()),
                 const Positioned.fill(child: BalloonBurst()),
               ],
+              if (result != null && _showTryAgain)
+                TryAgainPopup(
+                  onPlayAgain: () {
+                    _closeTryAgain();
+                    unawaited(
+                      _leave(context, ref, AppRoutes.game(result.mode)),
+                    );
+                  },
+                  onDismiss: _closeTryAgain,
+                ),
             ],
           ),
         ),

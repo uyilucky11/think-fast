@@ -510,6 +510,7 @@ class _QuestionCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                   _FeedbackBanner(
                     outcome: outcome,
+                    emojiSeed: question.id.hashCode,
                     points: points,
                     timeChange: timeChange,
                     explanation:
@@ -555,6 +556,7 @@ class _QuestionCard extends StatelessWidget {
 class _FeedbackBanner extends StatelessWidget {
   const _FeedbackBanner({
     required this.outcome,
+    required this.emojiSeed,
     required this.points,
     required this.timeChange,
     required this.explanation,
@@ -562,6 +564,24 @@ class _FeedbackBanner extends StatelessWidget {
 
   final AnswerOutcome outcome;
   final int points;
+
+  /// Picks which emoji of the set to show, so it varies between questions
+  /// but stays the same while one answer is on screen.
+  final int emojiSeed;
+
+  static const List<String> happyEmojis = ['😄', '🤩', '😎', '🥳', '😁'];
+  static const List<String> sadEmojis = ['😢', '😞', '😭', '😟', '🙁'];
+
+  /// A happy face for a right answer, a sad one for a wrong answer or
+  /// running out of time; none for a skip.
+  static String? emojiFor(AnswerOutcome outcome, int seed) {
+    final set = switch (outcome) {
+      AnswerOutcome.correct => happyEmojis,
+      AnswerOutcome.wrong || AnswerOutcome.timeout => sadEmojis,
+      AnswerOutcome.skipped => null,
+    };
+    return set?[seed.abs() % set.length];
+  }
 
   /// Change to a shared game clock (Time Attack); zero otherwise.
   final Duration timeChange;
@@ -584,6 +604,7 @@ class _FeedbackBanner extends StatelessWidget {
       AnswerOutcome.timeout => ("Time's up!", AppColors.error),
       AnswerOutcome.skipped => ('Skipped', AppColors.accent),
     };
+    final emoji = emojiFor(outcome, emojiSeed);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 250),
@@ -594,6 +615,14 @@ class _FeedbackBanner extends StatelessWidget {
       ),
       child: Column(
         children: [
+          if (emoji != null)
+            ExcludeSemantics(
+              child: Text(
+                emoji,
+                key: const Key('game_feedback_emoji'),
+                style: const TextStyle(fontSize: 48, height: 1.1),
+              ),
+            ),
           Text(
             title,
             key: const Key('game_feedback_title'),
