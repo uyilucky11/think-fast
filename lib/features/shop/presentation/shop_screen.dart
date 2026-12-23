@@ -235,11 +235,14 @@ class _CoinPackTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Extra coins per dollar over the small pack, at the store prices in the
+    // README ($2, $4, $6, $8, $10). Update these if the prices change.
     final bonus = switch (pack) {
       CoinPack.small => null,
-      CoinPack.medium => '+10% bonus',
-      CoinPack.large => '+20% bonus',
-      CoinPack.huge => '+25% bonus',
+      CoinPack.medium => '+175% bonus',
+      CoinPack.large => '+300% bonus',
+      CoinPack.huge => '+525% bonus',
+      CoinPack.mega => '+700% bonus',
     };
     return Card(
       child: ListTile(

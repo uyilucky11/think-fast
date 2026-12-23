@@ -208,7 +208,7 @@ Android and iOS only (web/desktop builds have neither).
   between-game ads. Settings > Ads has the buy button (store price) and
   *Restore purchases* (required by Apple).
 - **Coin packs** (`coins_100`, `coins_550`, `coins_1200`, `coins_2500`,
-  consumable) are sold in the **Shop** (coin chip on the home screen). Coins buy power-ups
+  `coins_4000`, consumable) are sold in the **Shop** (coin chip on the home screen). Coins buy power-ups
   (50/50 20, Time freeze 25, Skip 30, Extra life 60). New accounts get one
   of each power-up. The wallet lives in `wallets/{uid}`, changed only by the
   `getWallet`, `buyItems`, `spendItems` and `verifyPurchase` functions;
@@ -246,15 +246,15 @@ Android and iOS only (web/desktop builds have neither).
    Privacy & messaging, create a GDPR message and an IDFA (iOS) message.
 2. **Google Play Console**: create the one-time product `remove_ads` and the
    consumable products `coins_100`, `coins_550`, `coins_1200`,
-   `coins_2500`. Prices (USD): `remove_ads` $15; coin packs $2, $4, $6,
-   $8 (the app shows whatever price the store has). Under
+   `coins_2500`, `coins_4000`. Prices (USD): `remove_ads` $20; coin packs
+   $2, $4, $6, $8, $10 (the app shows whatever price the store has). Under
    Users and permissions, invite the Cloud Functions service account
    (`PROJECT_ID@appspot.gserviceaccount.com`) with "View financial data" and
    "Manage orders and subscriptions", and enable the Google Play Android
    Developer API in Google Cloud.
 3. **App Store Connect**: create the non-consumable `remove_ads` and the
-   consumables `coins_100`, `coins_550`, `coins_1200`, `coins_2500` (same
-   prices); under
+   consumables `coins_100`, `coins_550`, `coins_1200`, `coins_2500`,
+   `coins_4000` (same prices); under
    Users and Access > Integrations > In-App Purchase, create a key, then:
 
    ```powershell

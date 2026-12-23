@@ -58,7 +58,8 @@ enum CoinPack {
   small('coins_100', 100),
   medium('coins_550', 550),
   large('coins_1200', 1200),
-  huge('coins_2500', 2500);
+  huge('coins_2500', 2500),
+  mega('coins_4000', 4000);
 
   const CoinPack(this.productId, this.coins);
 

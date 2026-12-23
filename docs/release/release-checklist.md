@@ -23,9 +23,9 @@ everything else is already done in the code.
       and purchases".
 - [ ] Store products in both stores, and server access for purchase checks
       (same README section): `remove_ads` (one-time / non-consumable) and
-      the coin packs `coins_100`, `coins_550`, `coins_1200`, `coins_2500`
-      (consumable). Prices (USD): Remove Ads $15; coin packs $2, $4, $6,
-      $8. Set them on each product in the store; the app shows the
+      the coin packs `coins_100`, `coins_550`, `coins_1200`, `coins_2500`,
+      `coins_4000` (consumable). Prices (USD): Remove Ads $20; coin packs
+      $2, $4, $6, $8, $10. Set them on each product in the store; the app shows the
       store's price.
 - [ ] Redeploy functions and Firestore rules (`npm run deploy` in
       `functions/`): adds `getWallet`, `buyItems`, `spendItems` and the

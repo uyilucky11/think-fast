@@ -18,6 +18,7 @@ export const COIN_PACKS: Record<string, number> = {
   coins_550: 550,
   coins_1200: 1200,
   coins_2500: 2500,
+  coins_4000: 4000,
 };
 
 export type Uses = Record<Item, number>;
