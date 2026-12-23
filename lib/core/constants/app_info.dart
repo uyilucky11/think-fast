@@ -4,7 +4,7 @@ abstract final class AppInfo {
   static const String tagline = 'Challenge Your Brain. Beat the Clock.';
 
   /// Keep in sync with `version` in pubspec.yaml.
-  static const String version = '1.0.1';
+  static const String version = '1.0.2';
 
   /// How long the splash screen stays visible before moving on.
   static const Duration splashDuration = Duration(milliseconds: 2200);
